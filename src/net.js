@@ -1,6 +1,6 @@
 // ME-rPPG streaming network (Apache-2.0), run locally with ONNX Runtime WebAssembly.
 // One 36x36 face crop in, one pulse-wave sample out; the recurrent state stays in memory.
-import * as ort from '../vendor/ort/ort.wasm.min.mjs';
+import * as ort from '../vendor/ort/ort.wasm.min.js';
 import { SIZE } from './face.js';
 
 const url = p => new URL(p, import.meta.url).href;
@@ -8,7 +8,7 @@ ort.env.wasm.wasmPaths = url('../vendor/ort/');
 ort.env.wasm.numThreads = 1;                // no cross-origin isolation needed, works on any static host
 
 export async function createNet(urls = {}) {
-  if (urls.ortWasm) ort.env.wasm.wasmPaths = { wasm: urls.ortWasm, mjs: url('../vendor/ort/ort-wasm-simd-threaded.mjs') };
+  if (urls.ortWasm) ort.env.wasm.wasmPaths = { wasm: urls.ortWasm, mjs: url('../vendor/ort/ort-wasm-simd-threaded.js') };
   const [session, manifest, raw] = await Promise.all([
     ort.InferenceSession.create(urls.netModel || url('../models/me_rppg.onnx'), { executionProviders: ['wasm'] }),
     fetch(url('../models/me_rppg.state.json')).then(r => r.json()),

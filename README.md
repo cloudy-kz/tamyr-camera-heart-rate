@@ -50,15 +50,15 @@ The full table, failed runs and caveats are in [RESEARCH.md](docs/RESEARCH.md).
 
 ## Run it
 
-You need Python 3 to serve the files. There is nothing to build or install.
+Upload the files to any web host and open the address. There is no server code, no build step and nothing to install: it is plain HTML and JavaScript, and it also works from a subfolder.
 
-```bash
-python tools/serve.py
-```
+1. On GitHub choose **Code → Download ZIP** and unpack it.
+2. Upload the contents to your site, for example to `/pulse/`.
+3. Open `https://your-site/pulse/` and allow the camera.
 
-Open http://localhost:8737 and allow the camera. The first visit downloads about 37 MB, after which the app works offline.
+The site needs HTTPS, because browsers do not give camera access without it. The first visit downloads about 37 MB, after which the app works offline.
 
-To host it, put the folder on any static host with HTTPS. Browsers only allow camera access over HTTPS or on localhost.
+To try it on your own computer, use any static file server. One is included, for those who have Python: `python tools/serve.py`, then http://localhost:8737.
 
 ## What it does
 

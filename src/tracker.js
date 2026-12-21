@@ -1,5 +1,5 @@
 // Camera frame in, engine sample out. Everything happens in this tab.
-import { FaceLandmarker } from '../vendor/mediapipe/vision_bundle.mjs';
+import { FaceLandmarker } from '../vendor/mediapipe/vision_bundle.js';
 import { faceBox, regionMeans, shrink } from './face.js';
 
 const url = p => new URL(p, import.meta.url).href;
