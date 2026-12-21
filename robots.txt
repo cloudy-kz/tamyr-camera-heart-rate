@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://cloudy-kz.github.io/tamyr-camera-heart-rate/sitemap.xml
