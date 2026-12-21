@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+.claude/
+# evaluation data and outputs: videos of real people must never be committed
+mcd/
+traces/
+res_*/
+*.avi
+*.mp4
+*.webm
+*.ppg
+/research/v/
+/research/tb/
+/research/yunet.onnx
+/research/table.json

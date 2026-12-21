@@ -1,0 +1,46 @@
+# How accurate is Tamyr?
+
+On 20 people the engine never saw during tuning, a 30-second scan was off by 1.1 bpm on average, compared with a finger sensor worn at the same time.
+
+| Held-out scans | Scans | Got a number | Mean error | Median error | Within 5 bpm | Worst |
+|---|---|---|---|---|---|---|
+| 30 s, first scan of each person | 20 | 18 | 1.10 | 0.62 | 18 of 18 | 4.6 |
+| 30 s, two scans per person | 40 | 38 | 1.14 | 0.73 | 37 of 38 | 5.1 |
+| 60 s | 20 | 20 | 1.56 | 1.32 | 20 of 20 | 5.0 |
+
+Errors are in beats per minute. When a scan got no number, the app says the signal is weak and asks for another.
+
+Longer scans have a slightly larger error, most likely because pulse changes within a minute: Tamyr reports the middle of its readings, while the reference is the strongest frequency over the whole minute.
+
+For scale, answering "77" for everyone would be off by 11.9 bpm on the same people.
+
+## Live number
+
+The number on screen updates once a second and uses the last 10 seconds. Tamyr showed it for 68% of seconds, with an average error of 0.67 bpm. If it had to show something every second, the error would be 2.50.
+
+## How we tested
+
+- **Data:** [MCD-rPPG](https://huggingface.co/datasets/kyegorov/mcd_rppg) (CC BY 4.0), front webcam video with a synchronised finger sensor.
+- **People:** 30, picked at random with a fixed seed before any tuning. Ten were used for tuning and 20 only for the final score. The held-out group is 12 women and 8 men aged 18 to 58, half of them recorded right after exercise. Their pulse ranged from 55 to 105 bpm.
+- **What ran:** the app's own face tracking and network in Chrome, fed every video frame, then the app's own engine.
+- **Reference:** pulse from the finger sensor over the same seconds.
+
+Saved output: [results_heldout.txt](../research/results_heldout.txt). Commands: [research/README.md](../research/README.md).
+
+## What this does not show
+
+- **Phones.** All test videos come from one fixed webcam. We have not compared Tamyr with a sensor on real phones yet.
+- **Slow devices.** The test used every frame at 30 per second. A slow phone will skip some, and we have not measured the effect.
+- **All ages and skin tones.** Half of the people were 19 or younger, and we have no skin-tone labels for them.
+- **High pulse.** Nobody in the test was above 105 bpm.
+- **Irregular rhythm.** Tamyr reports an average rate and cannot detect arrhythmia.
+
+## What we leave out
+
+Tamyr does not show blood pressure, oxygen, stress or heart rate variability. We computed variability from the camera signal, but have not checked it against a sensor, and the values look too high to trust. It stays off the screen until someone validates it.
+
+## Compared with paid services
+
+We found one competitor with a comparable public figure. Saqtau AI's own video states an average error of 3.1 bpm and 73% of readings within 5 bpm on 56 people. Different people, cameras and conditions make a direct ranking unfair, and we found no independent check of that figure. Prices and claims of other services are in [ALTERNATIVES.md](ALTERNATIVES.md) (Russian).
+
+Tamyr is not a medical device.

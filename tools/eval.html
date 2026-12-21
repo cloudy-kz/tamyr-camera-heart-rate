@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Tamyr evaluation</title><pre id="log"></pre>
+<script type="module">
+// Runs recordings through the app's own tracker and network and returns the traces. Driven by tools/capture.mjs.
+import { createTracker } from '../src/tracker.js';
+import { createNet } from '../src/net.js';
+const tracker = await createTracker({ delegate: 'CPU' }), net = await createNet();
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+let clock = 0;
+window.capture = async (id, from, secs) => {
+  const times = await (await fetch(`/data/${id}/times`)).json(), ppg = await (await fetch(`/data/${id}/ppg`)).json();
+  const a = times.findIndex(t => t >= from), z = times.findIndex(t => t >= from + secs), end = z < 0 ? times.length : z;
+  tracker.reset(); net.reset();
+  const out = { id, t: [], regions: [], bvp: [], nose: [], size: [], ppg: [], missed: 0, ms: 0 };
+  for (let i = a; i < end; i += 30) {
+    const r = await fetch(`/data/${id}/frames/${i}/${Math.min(30, end - i)}`), buf = new Uint8ClampedArray(await r.arrayBuffer());
+    if (!buf.length) break;
+    const [W, H] = r.headers.get('X-Size').split('x').map(Number); cv.width = W; cv.height = H;
+    for (let k = 0; k * W * H * 4 < buf.length; k++) {
+      cx.putImageData(new ImageData(buf.subarray(k * W * H * 4, (k + 1) * W * H * 4), W, H), 0, 0);
+      const t = times[i + k], s0 = performance.now(), f = tracker.process(cv, W, H, clock + t);
+      if (!f) { out.missed++; continue; }
+      const v = await net.step(f.crop, t); out.ms += performance.now() - s0;
+      out.t.push(t); out.regions.push(f.regions); out.bvp.push(v); out.nose.push(f.nose); out.size.push(f.size); out.ppg.push(ppg[i + k] ?? null);
+    }
+  }
+  clock += 1000; out.ms /= out.t.length; return out;
+};
+window.ready = true;
+</script>

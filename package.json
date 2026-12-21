@@ -1,0 +1,12 @@
+{
+  "name": "tamyr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, open-source camera pulse check that runs entirely in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "python tools/serve.py",
+    "test": "node --test tests/"
+  }
+}
