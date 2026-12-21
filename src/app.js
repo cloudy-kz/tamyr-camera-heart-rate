@@ -1,10 +1,12 @@
-import { createTracker } from './tracker.js';
+import { createTracking } from './tracking.js';
+import { download as fetchModels } from './assets.js';
 import { createEngine } from './engine.js';
 import { REGIONS } from './face.js';
 import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
+const overlay = document.getElementById('overlay').getContext('2d');
 const body = document.body, ACCENT = '#FF5A47', TAGS = ['Rest', 'Sport', 'Coffee', 'Stress', 'Morning'];
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 const SVG = 'http://www.w3.org/2000/svg';
@@ -13,6 +15,7 @@ const icon = (name, cls = '') => { const s = svg('svg', { class: `ic ${cls}`, 'a
 
 const set = store.settings(), engine = createEngine();
 let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, tag = 'Rest', period = 30;
+let loading, loaded = 0, failed = false, opening = 0, wasOpen = false, shown = {};   // shown: the light, face and still checks as displayed
 const t = k => T[lang][k] ?? T.en[k] ?? k;
 // Browsers rarely ship Kazakh formats; Russian ones use the same decimal comma and 24-hour clock.
 const locale = () => lang === 'kk' ? 'ru' : lang;
@@ -21,11 +24,13 @@ const save = patch => { Object.assign(set, patch); store.saveSettings(set); rend
 
 // ---------- everything that is not live ----------
 function choices(node, cls, items, value, pick) {
-  node.replaceChildren(...items.map(([v, label]) => {
-    const b = el('button', cls, label); b.setAttribute('aria-pressed', v === value);
-    b.onclick = () => { pick(v); [...node.children].find(x => x.textContent === label)?.focus(); };
-    return b;
-  }));
+  // Buttons are kept and updated in place: replacing them would drop focus, hover and transitions.
+  while (node.children.length > items.length) node.lastChild.remove();
+  items.forEach(([v, label], i) => {
+    const b = node.children[i] || node.appendChild(el('button', cls));
+    if (b.textContent !== label) b.textContent = label;
+    b.setAttribute('aria-pressed', v === value); b.onclick = () => pick(v);
+  });
 }
 const setLang = k => { lang = k; localStorage.setItem('tamyr.lang', k); render(); };
 const theme = () => set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : set.theme;
@@ -36,6 +41,8 @@ function render() {
   document.querySelector('meta[name=theme-color]').content = theme() === 'light' ? '#F3F3F1' : '#0E0F11';
   all('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   all('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
+  document.title = t('title');
+  all('[data-page]').forEach(a => { a.href = (lang === 'en' ? '' : 'ru/') + a.dataset.page; });
   all('[data-num]').forEach(e => { e.textContent = num(+e.dataset.num); });
   all('[data-dur-text]').forEach(e => { e.textContent = `${set.dur} ${t('sec')}`; });
   $('lang-code').textContent = LANGS[lang];
@@ -46,30 +53,36 @@ function render() {
   choices($('period'), 'seg__i', [[7, t('d7')], [30, t('d30')], [90, t('d90')]], period, v => { period = v; render(); });
   choices($('tags'), 'chip', TAGS.map(k => [k, t('tag' + k)]), tag, v => { tag = v; render(); });
   choices($('profiles'), 'chip', store.profiles().map(p => [p.id, p.name || t('me')]), set.profile, v => save({ profile: v }));
-  const add = el('button', 'chip chip--icon'); add.append(icon('plus')); add.setAttribute('aria-label', t('addProfile'));
-  add.onclick = () => { const name = prompt(t('profileName'))?.trim().slice(0, 24); if (name) save({ profile: store.addProfile(name) }); };
-  $('profiles').append(add);
+  $('add-profile').onclick = () => { const name = prompt(t('profileName'))?.trim().slice(0, 24); if (name) save({ profile: store.addProfile(name) }); };
   for (const k of ['sound', 'vib']) $(k).setAttribute('aria-checked', set[k]);
   $('vib-row').hidden = !navigator.vibrate;
   const off = !!navigator.serviceWorker?.controller;
   $('offline').textContent = t(off ? 'yes' : 'no'); $('offline').className = off ? 'ok' : 'mu';
   if (coachKey) $('coach').textContent = t(coachKey);
-  startLabel(); renderResult(); renderHistory(); status();
+  startLabel(); renderResult(); renderHistory(); renderAbout(); status();
 }
 function startLabel() {
-  $('start').disabled = !tracker;
-  $('start').textContent = t(tracker ? source ? 'start' : 'cameraOn' : 'loading');
+  const busy = !failed && (!tracker || opening > 0);
+  $('start').disabled = busy; all('[data-again]').forEach(b => { b.disabled = busy; });
+  $('start').textContent = failed ? t('again') : !tracker ? `${t('loading')} ${Math.floor(loaded * 99)}%` : opening ? t('opening') : t(source ? 'start' : 'cameraOn');
 }
 function go(tab) {
-  if (tab !== 'measure') { if (run) cancel(); closeSource(); }
+  if (body.dataset.tab === tab && body.classList.contains('is-ready')) return;
+  if (tab !== 'measure') {
+    if (run) cancel();
+    opening = 0; closeSource();
+    if (body.dataset.phase === 'weak' || $('save').disabled) leaveResult();   // nothing unsaved to come back to
+  }
   body.dataset.tab = tab;
   all('[data-go]').forEach(b => b.dataset.go === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0); render();
+  if (tab === 'measure' && wasOpen && body.dataset.phase === 'idle') preview();
 }
+function leaveResult() { phase('idle'); $('stage').classList.remove('is-still'); progress(0, 0); }
 function phase(p) { body.dataset.phase = p; status(); }
 function status() {
   const p = body.dataset.phase;
-  const s = p === 'scan' ? t('scanning') : p === 'result' ? t('done') : source && tracker ? t(body.classList.contains('has-face') ? 'faceFound' : 'noFace') : '';
+  const s = p === 'scan' ? t('scanning') : p === 'result' ? t('done') : source && tracker ? t(shown.face === undefined ? 'sigWait' : shown.face ? 'faceFound' : 'noFace') : '';
   if ($('status').textContent !== s) $('status').textContent = s;
   $('status').hidden = !s; $('timer').hidden = p !== 'scan';
 }
@@ -78,14 +91,16 @@ function coach(k) { if (k !== coachKey) { coachKey = k; $('coach').textContent =
 
 // ---------- models (all local files) ----------
 async function load() {
+  const urls = await fetchModels(p => { loaded = p; startLabel(); });
   worker = new Worker(new URL('./net-worker.js', import.meta.url), { type: 'module' });
-  const ready = new Promise((ok, fail) => worker.addEventListener('message', function h(e) {
-    if (e.data.type === 'ready') { worker.removeEventListener('message', h); ok(); }
-    if (e.data.type === 'error') fail(new Error(e.data.message));
-  }));
-  worker.addEventListener('message', onPulse);
-  [tracker] = await Promise.all([createTracker(), ready]);
-  startLabel(); status();
+  const ready = new Promise((ok, fail) => {
+    worker.addEventListener('message', ({ data }) => { if (data.type === 'ready') ok(); if (data.type === 'error') fail(new Error(data.message)); });
+    worker.addEventListener('error', e => fail(new Error(e.message)));
+  });
+  worker.addEventListener('message', onPulse); worker.postMessage({ type: 'init', urls });
+  const [tr] = await Promise.all([createTracking(urls), ready]);
+  Object.values(urls).forEach(u => URL.revokeObjectURL(u));
+  tracker = tr; startLabel(); status();
 }
 const pending = new Map();
 let frameId = 0;
@@ -96,11 +111,19 @@ function onPulse({ data }) {
 }
 
 // ---------- camera or file ----------
+const video = $('video');
+/** Resolves once there is a picture to show; until then the previous one stays on screen. */
+async function picture() {
+  await video.play();
+  if (video.readyState < 2) await new Promise(ok => video.addEventListener('loadeddata', ok, { once: true }));
+}
 async function openCamera() {
   const stream = await navigator.mediaDevices.getUserMedia({
     video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false,
   });
-  const v = $('video'); v.removeAttribute('src'); v.srcObject = stream; $('stage').classList.add('is-mirrored'); await v.play();
+  const src = { file: false, close: () => stream.getTracks().forEach(tr => tr.stop()) };
+  src.start = () => { video.removeAttribute('src'); video.srcObject = stream; return picture(); };
+  stream.getVideoTracks()[0].onended = () => { if (source === src) { if (run) cancel(); closeSource(); coach('noCamera'); } };
   // After auto-exposure settles, freeze exposure and white balance where the browser allows it:
   // automatic corrections otherwise add slow colour drifts on top of the pulse.
   setTimeout(() => {
@@ -109,54 +132,82 @@ async function openCamera() {
     if (caps.whiteBalanceMode?.includes('manual')) adv.whiteBalanceMode = 'manual';
     if (Object.keys(adv).length) track.applyConstraints({ advanced: [adv] }).catch(() => {});
   }, 2500);
-  return { file: false, close: () => { v.pause(); stream.getTracks().forEach(tr => tr.stop()); } };
+  return src;
 }
 async function openFile(file) {
-  const v = $('video'), href = URL.createObjectURL(file);
-  v.srcObject = null; v.src = href; v.muted = true; $('stage').classList.remove('is-mirrored'); await v.play();
-  return { file: true, close: () => { v.pause(); URL.revokeObjectURL(href); } };
+  const href = URL.createObjectURL(file);
+  return {
+    file: true, close: () => URL.revokeObjectURL(href),
+    start: () => { video.srcObject = null; video.src = href; return picture(); },
+  };
 }
-/** Stops the camera. After a finished scan the last frame stays on screen. */
+/** Stops the camera. After a finished scan the last picture stays on screen. */
 function closeSource() {
-  const v = $('video');
-  source?.close(); source = null; body.classList.remove('has-face'); all('#checks li').forEach(li => { li.className = ''; });
-  drawRegions(null);
-  if (body.dataset.phase === 'idle') { v.srcObject = null; v.removeAttribute('src'); v.load(); }
+  if (source && video.videoWidth) {
+    const c = overlay.canvas; c.width = video.videoWidth; c.height = video.videoHeight;
+    overlay.drawImage(video, 0, 0); $('stage').classList.add('is-still');
+  }
+  source?.close(); source = null; shown = {}; showChecks();
+  $('stage').classList.remove('has-video');
+  video.pause(); video.srcObject = null; video.removeAttribute('src');
+  if (body.dataset.phase === 'idle') { $('stage').classList.remove('is-still'); clearRegions(); }
   startLabel(); status();
 }
-/** Opens the preview; returns false and says why when the camera cannot be used. */
-let opening = false;
+/** Opens the camera or a file; returns false and says why when that fails. The latest request wins. */
+let request = 0;
 async function preview(file) {
-  if (opening) return false;
-  opening = true; closeSource(); coach(null);
-  try { source = await (file ? openFile(file) : openCamera()); }
-  catch (e) { coach(e.name === 'NotAllowedError' ? 'allow' : 'noCamera'); return false; }
-  finally { opening = false; }
-  if (body.dataset.tab !== 'measure') { closeSource(); return false; }
+  const mine = opening = ++request, stale = () => mine !== opening;
+  // Say what is needed only if the browser is still waiting for an answer.
+  const hint = setTimeout(() => { if (!stale() && !file) coach('allow'); }, 1200);
+  let next;
+  startLabel();
+  try {
+    next = await (file ? openFile(file) : openCamera());
+    if (stale()) { next.close(); return false; }
+    clearTimeout(hint); coach(null); closeSource();
+    await next.start();
+    if (stale()) { next.close(); return false; }
+  } catch (e) {
+    next?.close(); if (stale()) return false;
+    opening = 0; phase('idle'); closeSource(); progress(0, 0);
+    coach(file ? 'badFile' : e.name === 'NotAllowedError' ? 'allow' : 'noCamera'); return false;
+  } finally { clearTimeout(hint); }
+  opening = 0; source = next; wasOpen = !file;
+  $('stage').classList.toggle('is-mirrored', !file);
+  $('stage').classList.remove('is-still'); clearRegions(); $('stage').classList.add('has-video');
   startLabel(); status(); loop(source); return true;
 }
+// A hidden page gets no frames, and nobody wants the camera light on in the background.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (source) { if (run) cancel(); closeSource(); } }
+  else if (wasOpen && !source && !opening && body.dataset.tab === 'measure' && body.dataset.phase === 'idle') preview();
+});
 
 // ---------- measuring ----------
 let audio;
 async function measure(file) {
-  if (!tracker || run) return;
+  if (run) return;
   if (set.sound) (audio ??= new AudioContext()).resume();
-  phase('idle');
+  await loading; if (failed) return;
   if ((file || !source) && !await preview(file)) return;
   engine.reset(); tracker.reset(); worker.postMessage({ type: 'reset' }); pending.clear();
-  run = { t0: null, next: 0, slow: 0, marks: [], problems: {}, file: source.file };
+  coach(null); run = { t0: null, next: 0, slow: 0, marks: [], problems: {}, now: {}, seen: 0, good: null, file: source.file };
   const mine = run;
   navigator.wakeLock?.request('screen').then(l => run === mine ? (mine.lock = l) : l.release()).catch(() => {});
   live(null); marks(); progress(0, 0);
-  phase('scan'); drawWave();
+  phase('scan'); wave(mine);
 }
-function cancel() { run?.lock?.release(); run = null; progress(0, 0); coach(null); phase('idle'); }
+function cancel() {
+  const { file, lock } = run; lock?.release(); run = null;
+  progress(0, 0); coach(null); phase('idle'); clearRegions();
+  if (file) closeSource();
+}
 function finish() {
   const r = run, s = engine.summary(); r.lock?.release(); run = null; coach(null);
   const good = r.marks.filter(m => m === 'good').length, total = r.marks.filter(Boolean).length;
   if (s.bpm) {
     current = { ts: Date.now(), bpm: Math.round(s.bpm), quality: +s.quality.toFixed(2), coverage: +(s.coverage || 0).toFixed(2), spread: +s.spread.toFixed(1), good, total };
-    tag = 'Rest'; tapMode(false); $('save').disabled = false; progress(1, 0);
+    tag = 'Rest'; tapMode(false); $('save').disabled = false;
     phase('result');
   } else {
     const why = Object.entries(r.problems).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
@@ -179,8 +230,8 @@ function beep() {
 }
 
 function loop(mine) {
-  const v = $('video');
-  let still = 0, prev = null, n = 0, lastTs = -1;
+  const v = video, wait = {};
+  let still = 0, prev = null, lastTs = -1;
   // Frame callbacks can stop without an error (seen in Chrome), so a timer keeps the scan moving.
   const next = () => {
     let done = false, timer;
@@ -188,11 +239,15 @@ function loop(mine) {
     timer = setTimeout(() => once(performance.now(), {}), 700);
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(once) : requestAnimationFrame(now => once(now, {}));
   };
-  const step = (now, meta) => {
+  const step = async (now, meta) => {
     if (source !== mine) return;
     if (!tracker || !v.videoWidth) return next();
     const ts = lastTs = Math.max(lastTs + .001, mine.file ? (meta.mediaTime ?? v.currentTime) : (meta.captureTime ?? meta.expectedDisplayTime ?? now) / 1000);
-    const began = performance.now(), f = tracker.process(v, v.videoWidth, v.videoHeight, ts), spent = performance.now() - began;
+    const began = performance.now(), scan = run;
+    let f = null;
+    try { f = await tracker.process(v, v.videoWidth, v.videoHeight, ts); } catch (e) { console.warn(e); }
+    if (source !== mine) return;
+    const spent = performance.now() - began;
     let problem = 'noFace', state = { light: null, face: false, still: null };
     if (f) {
       if (prev && ts > prev.ts) still = .9 * still + .1 * Math.hypot(f.nose[0] - prev.nose[0], f.nose[1] - prev.nose[1]) / (ts - prev.ts);
@@ -201,48 +256,68 @@ function loop(mine) {
       state = { light: lum >= 45 && lum <= 225, face: f.size >= .16, still: still <= .35 };
     }
     prev = f && { ts, nose: f.nose };
-    if (n++ % 10 === 0) check(state);
-    drawRegions(f);
-    if (run) collect(f, ts, problem, spent);
+    settle(state, wait);
+    if (run && run === scan) { drawRegions(f); collect(f, ts, problem, spent); }
     next();
   };
   v.onended = () => { if (source === mine && run) finish(); };
   next();
 }
-function check(state) {
-  for (const li of all('#checks li')) { const s = state[li.dataset.check]; li.className = s === null ? '' : s ? 'is-ok' : 'is-bad'; }
-  body.classList.toggle('has-face', state.face); status();
+/** A check changes on screen only after it has held for a moment, so borderline values do not flicker. */
+function settle(state, wait) {
+  const now = performance.now();
+  let changed = false;
+  for (const k in state) {
+    if (!wait[k] || wait[k].v !== state[k]) wait[k] = { v: state[k], at: now };
+    else if (now - wait[k].at > 350 && shown[k] !== state[k]) { shown[k] = state[k]; changed = true; }
+  }
+  if (changed) { showChecks(); status(); }
 }
+function showChecks() {
+  for (const li of all('#checks li')) { const s = shown[li.dataset.check]; li.className = s == null ? '' : s ? 'is-ok' : 'is-bad'; }
+  body.classList.toggle('has-face', !!shown.face);
+}
+const fileLength = () => Math.min(video.duration || set.dur, 120);
 function collect(f, ts, problem, spent) {
-  run.t0 ??= ts;
-  const tt = ts - run.t0, dur = run.file ? Math.min($('video').duration || set.dur, 120) : set.dur;
+  if (run.t0 === null) { run.t0 = ts; run.wall = performance.now(); }
+  const tt = ts - run.t0, dur = run.file ? fileLength() : set.dur;
   run.slow = .9 * run.slow + .1 * spent;
-  if (f) {
+  // On a slow device skip frames rather than let the network fall further and further behind.
+  if (f && pending.size < 8) {
     const id = ++frameId;
     pending.set(id, { t: tt, regions: f.regions, nose: f.nose, size: f.size, bvp: NaN });
     worker.postMessage({ type: 'step', id, crop: f.crop, t: tt }, [f.crop.buffer]);
   }
+  run.seen++;
+  if (problem) run.now[problem] = (run.now[problem] || 0) + 1;
   if (tt >= run.next) {
     run.next = Math.floor(tt) + 1;
     const r = f ? engine.update() : null; last = r;
-    problem ??= run.slow > 70 ? 'slow' : null;
-    if (problem) run.problems[problem] = (run.problems[problem] || 0) + 1;
+    // Name a problem only when it lasted for a good part of the second.
+    let [why, n] = Object.entries(run.now).sort((a, b) => b[1] - a[1])[0] || [null, 0];
+    if (n < run.seen * .4) why = run.slow > 120 ? 'slow' : null;
+    run.now = {}; run.seen = 0;
+    if (why) run.problems[why] = (run.problems[why] || 0) + 1;
     run.marks.push(r ? r.ok ? 'good' : 'bad' : f ? null : 'bad');
-    coach(problem || 'hold'); live(r); marks(); drawWave();
+    coach(why || 'hold'); live(r); marks();
   }
   progress(Math.min(1, tt / dur), tt);
   if (tt >= dur) finish();
 }
 function live(r) {
-  $('bpm').textContent = r?.ok ? Math.round(r.bpm) : '--'; $('bpm').classList.toggle('is-empty', !r?.ok);
-  const [k, cls] = !r ? ['sigWait', 'mu'] : r.quality >= .5 ? ['sigGood', 'ok'] : r.ok ? ['sigMid', 'ok'] : ['sigBad', 'warn'];
+  // Between clear readings the last number stays, faded, instead of blinking to dashes.
+  if (r?.ok) run.good = { bpm: Math.round(r.bpm), at: performance.now() };
+  const recent = run.good && performance.now() - run.good.at < 6000;
+  $('bpm').textContent = recent ? run.good.bpm : '--'; $('bpm').classList.toggle('is-empty', !r?.ok);
+  const [k, cls] = !r ? ['sigWait', 'mu'] : r.quality >= .65 ? ['sigGood', 'ok'] : r.ok ? ['sigMid', 'ok'] : ['sigBad', 'warn'];
   $('signal').textContent = t(k); $('signal').className = cls;
   const on = r ? Math.max(1, Math.round(r.quality * 10)) : 0;
   [...$('bars').children].forEach((b, i) => { b.className = i < on ? 'is-on' : ''; });
 }
 function marks() {
-  const m = run.marks, total = run.file ? Math.round(Math.min($('video').duration || set.dur, 120)) : set.dur;
+  const m = run.marks, total = run.file ? Math.round(fileLength()) : set.dur;
   if ($('ticks').children.length !== total) $('ticks').replaceChildren(...Array.from({ length: total }, () => el('i')));
+  $('ticks').classList.toggle('ticks--fine', total > 60);
   [...$('ticks').children].forEach((b, i) => { b.className = m[i] ? `is-${m[i]}` : ''; });
   $('good').textContent = `${m.filter(x => x === 'good').length} ${t('of')} ${total} ${t('sec')}`;
 }
@@ -251,24 +326,36 @@ function progress(p, sec) {
   $('timer').textContent = `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 }
 
-/** Shows the exact skin areas the signal is read from. */
+function clearRegions() { overlay.clearRect(0, 0, overlay.canvas.width, overlay.canvas.height); }
+/** Shows the exact skin areas the signal is read from. Drawn tiny: scaling up gives soft edges for free. */
 function drawRegions(f) {
-  const c = $('overlay'), v = $('video'), ctx = c.getContext('2d');
-  if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; }
-  ctx.clearRect(0, 0, c.width, c.height);
-  if (!f || !run) return;
-  ctx.fillStyle = ACCENT; ctx.filter = `blur(${Math.round(f.box.w / 40)}px)`;
-  for (const idx of REGIONS) { ctx.beginPath(); idx.forEach((k, i) => ctx[i ? 'lineTo' : 'moveTo'](f.lm[k].x * c.width, f.lm[k].y * c.height)); ctx.fill(); }
-  ctx.filter = 'none';
+  const c = overlay.canvas, w = 96, h = Math.round(96 * video.videoHeight / video.videoWidth);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  clearRegions();
+  if (!f) return;
+  overlay.fillStyle = ACCENT;
+  for (const idx of REGIONS) { overlay.beginPath(); idx.forEach((k, i) => overlay[i ? 'lineTo' : 'moveTo'](f.lm[k].x * w, f.lm[k].y * h)); overlay.fill(); }
 }
-function drawWave() {
-  const c = $('wave'), ctx = c.getContext('2d'), s = engine.samples.slice(-150).map(x => x.bvp).filter(Number.isFinite), k = devicePixelRatio;
-  c.width = c.clientWidth * k; c.height = c.clientHeight * k;
-  if (s.length < 10) return;
-  const lo = Math.min(...s), sc = Math.max(...s) - lo || 1;
-  ctx.beginPath(); ctx.strokeStyle = ACCENT; ctx.lineWidth = 2.5 * k; ctx.lineJoin = 'round';
-  s.forEach((y, i) => ctx[i ? 'lineTo' : 'moveTo'](i / (s.length - 1) * c.width, c.height * (.9 - .75 * (y - lo) / sc)));
-  ctx.stroke();
+/** The last five seconds of the pulse wave, scrolling at the screen's own frame rate. */
+function wave(mine) {
+  const c = $('wave'), ctx = c.getContext('2d'), span = 5;
+  let lo = null, hi = null;
+  const draw = () => {
+    if (run !== mine) return;
+    requestAnimationFrame(draw);
+    const k = devicePixelRatio, w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else ctx.clearRect(0, 0, w, h);
+    if (mine.t0 === null) return;
+    const right = (performance.now() - mine.wall) / 1000 - .25, s = engine.samples.filter(x => x.t > right - span - .2 && Number.isFinite(x.bvp));
+    if (s.length < 10) return;
+    let a = Infinity, b = -Infinity;
+    for (const x of s) { a = Math.min(a, x.bvp); b = Math.max(b, x.bvp); }
+    lo = lo === null ? a : lo + .08 * (a - lo); hi = hi === null ? b : hi + .08 * (b - hi);
+    ctx.beginPath(); ctx.strokeStyle = ACCENT; ctx.lineWidth = 2.5 * k; ctx.lineJoin = 'round';
+    s.forEach((x, i) => ctx[i ? 'lineTo' : 'moveTo']((x.t - right + span) / span * w, h * (.9 - .75 * (x.bvp - lo) / (hi - lo || 1))));
+    ctx.stroke();
+  };
+  draw();
 }
 
 // ---------- result ----------
@@ -352,27 +439,55 @@ $('report').onclick = () => {
   w.print();
 };
 
+// ---------- comparison ----------
+let pane = 'own', data;
+async function renderAbout() {
+  choices($('about-seg'), 'seg__i', [['own', 'Tamyr'], ['models', t('models')], ['services', t('services')]], pane, v => { pane = v; renderAbout(); });
+  all('[data-pane]').forEach(e => { e.hidden = e.dataset.pane !== pane; });
+  if (pane === 'own') return;
+  try { data ??= await Promise.all(['models', 'services'].map(async f => (await fetch(`docs/data/${f}.json`)).json())); } catch { return; }
+  const row = (...cells) => { const tr = el('tr'); tr.append(...cells); return tr; }, td = (text, cls = '') => el('td', cls, text);
+  const head = (name, under) => { const th = el('th', '', name); th.scope = 'row'; if (under) th.append(el('span', 'fine under', under)); return th; };
+  const [{ models }, { services }] = data, L = v => v[lang] ?? v.ru, error = v => v ? num(+v, /\.\d\d$/.test(v) ? 2 : 1) : '';
+  const licence = m => m.licence === 'see paper' ? t('seePaper') : m.licence === 'none needed' ? t('noNet') : m.licence;
+  $('models').replaceChildren(...models.slice(0, 8).map(m => {
+    // "PURE_FactorizePhys_FSAM_Res" and "PhysNet.rlap" both name the training data next to the architecture.
+    const [, name, set] = m.source === 'rPPG-Toolbox' ? m.name.match(/^([^_]+)_([^_]+)/).map((x, i, a) => a[[0, 2, 1][i]]) : [0, ...m.name.split('.')];
+    return row(head(name, [set?.toUpperCase(), licence(m)].filter(Boolean).join(', ')), td(num(m.mae, 2), 'num'), td(`${Math.round(m.within5)}%`, 'num'));
+  }));
+  $('services').replaceChildren(...services.filter(s => s.app).map(s => row(head(s.name.replace(/ (\(.*|SmartSpectra|Vitals AI)$/, ''), L(s.where).split(',')[0].split(' (')[0]), td(L(s.short), s.open ? 'ok' : ''),
+    td(s.error ? error(s.error) : s.rmse ? `${error(s.rmse)}*` : t('na'), s.error || s.rmse ? 'num' : 'mu'), td(s.people ? new Intl.NumberFormat(locale()).format(s.people) : t('na'), s.people ? 'num wide' : 'mu wide'), td(L(s.metrics), 'mu wide'))));
+}
+
 // ---------- wiring ----------
 $('bars').append(...Array.from({ length: 10 }, () => el('i')));
-all('[data-go]').forEach(b => { b.onclick = () => go(b.dataset.go); });
+// Tabs live in the address, so Back works and a page can be linked to.
+const TABS = ['measure', 'history', 'settings', 'about'];
+const route = () => { const h = location.hash.slice(1); go(h === 'about' ? h : !set.seen ? 'welcome' : TABS.includes(h) ? h : 'measure'); };
+addEventListener('hashchange', route);
+all('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
+document.querySelector('.brand').onclick = e => { e.preventDefault(); location.hash = 'measure'; };
 all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: set.dur === 30 ? 60 : 30 }); });
 all('[data-again]').forEach(b => { b.onclick = () => measure(); });
 $('lang').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(lang) + 1) % k.length]); };
 $('welcome-go').onclick = () => { save({ seen: true }); go('measure'); preview(); };
-$('start').onclick = () => source ? measure() : preview();
+$('start').onclick = () => failed ? location.reload() : source ? measure() : preview();
 $('stop').onclick = cancel;
-$('file').onchange = e => { const f = e.target.files[0]; if (f) measure(f); e.target.value = ''; };
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) measure(f); };
 for (const k of ['sound', 'vib']) $(k).onclick = () => save({ [k]: !set[k] });
-$('clear').onclick = () => { if (!confirm(t('clearAsk'))) return; store.clear(); Object.assign(set, store.settings()); current = null; phase('idle'); render(); };
+$('clear').onclick = () => { if (!confirm(t('clearAsk'))) return; store.clear(); Object.assign(set, store.settings()); current = null; leaveResult(); render(); };
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', render);
 let deferred;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install-row').hidden = false; });
 $('install').onclick = () => { deferred?.prompt(); $('install-row').hidden = true; };
+loading = load().catch(e => { console.error(e); failed = true; coach('loadFail'); startLabel(); });
+route();
+document.documentElement.classList.remove('is-booting');
+requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('is-ready')));   // transitions start after the first picture
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', render);
+  const sw = navigator.serviceWorker, updating = !!sw.controller;
+  // After the models, so the first visit does not download them twice at once.
+  loading.then(() => sw.register('sw.js')).catch(() => {});
+  sw.addEventListener('controllerchange', () => updating && !run && !current ? location.reload() : render());
 }
-
-go(set.seen ? 'measure' : 'welcome');
-load().catch(e => { console.error(e); coach('loadFail'); });
 window.tamyr = { engine, get last() { return last; } };   // handy for debugging in the console

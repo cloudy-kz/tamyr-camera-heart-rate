@@ -9,8 +9,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=8737); ap.add_argument("--data")
 A = ap.parse_args()
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128   # the default of 5 refuses connections while a page loads its files in parallel
+    daemon_threads = True
+
 class H(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm"}
+    protocol_version = "HTTP/1.1"
     cap = {}
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(s, *a): pass
@@ -45,4 +50,4 @@ class H(http.server.SimpleHTTPRequestHandler):
         s.end_headers(); s.wfile.write(b)
 
 print(f"http://localhost:{A.port}", flush=True)
-http.server.ThreadingHTTPServer(("127.0.0.1", A.port), H).serve_forever()
+Server(("127.0.0.1", A.port), H).serve_forever()

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Tamyr or its model comparison, please cite it."
+title: "Tamyr: free, open-source heart rate measurement by camera (rPPG) in the browser"
+type: software
+authors:
+  - name: "Tamyr contributors"
+version: 0.1.0
+date-released: 2026-12-21
+license: MIT
+keywords: [rppg, remote photoplethysmography, heart rate, webcam, benchmark]

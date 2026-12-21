@@ -4,19 +4,19 @@ import { faceBox, regionMeans, shrink } from './face.js';
 
 const url = p => new URL(p, import.meta.url).href;
 
-export async function createTracker({ delegate = 'GPU' } = {}) {
+export async function createTracker({ delegate = 'GPU', urls = {} } = {}) {
   const files = {
     wasmLoaderPath: url('../vendor/mediapipe/wasm/vision_wasm_internal.js'),
-    wasmBinaryPath: url('../vendor/mediapipe/wasm/vision_wasm_internal.wasm'),
+    wasmBinaryPath: urls.faceWasm || url('../vendor/mediapipe/wasm/vision_wasm_internal.wasm'),
   };
   const make = d => FaceLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: url('../models/face_landmarker.task'), delegate: d },
+    baseOptions: { modelAssetPath: urls.faceModel || url('../models/face_landmarker.task'), delegate: d },
     runningMode: 'VIDEO', numFaces: 1,
   });
   let mesh;
   try { mesh = await make(delegate); } catch (e) { if (delegate === 'CPU') throw e; mesh = await make('CPU'); }
 
-  const canvas = document.createElement('canvas');
+  const canvas = globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(40, 40);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   let box = null, lastMs = -1;
   return {

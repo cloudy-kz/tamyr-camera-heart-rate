@@ -1,0 +1,16 @@
+name: Measurement
+description: Tamyr next to a real sensor
+labels: [measurement]
+body:
+  - type: markdown
+    attributes: {value: "Please do not attach photos or videos of faces."}
+  - type: input
+    attributes: {label: "Tamyr, bpm"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: "Sensor, bpm and model"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: "Phone or laptop, browser"}
+  - type: input
+    attributes: {label: "Light, and at rest or after exercise"}

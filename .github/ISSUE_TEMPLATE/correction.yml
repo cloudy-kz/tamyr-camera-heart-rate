@@ -1,0 +1,13 @@
+name: Price or fact correction
+description: Something about a service or model is out of date
+labels: [data]
+body:
+  - type: input
+    attributes: {label: Service or model}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Correct value}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Link that shows it}
+    validations: {required: true}

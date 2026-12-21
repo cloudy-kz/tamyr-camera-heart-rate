@@ -1,0 +1,457 @@
+{
+ "checked": "2026-12-21",
+ "dataset": "MCD-rPPG, 8 recordings",
+ "note": "mae: 10 s windows, bpm. within5: share of windows within 5 bpm, %. compute: seconds of CPU per second of video.",
+ "models": [
+  {
+   "name": "ME-chunk.rlap",
+   "source": "open-rppg",
+   "mae": 1.65,
+   "within5": 96.5,
+   "clip_mae": 0.75,
+   "compute": 0.44,
+   "licence": "MIT",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_FactorizePhys_FSAM_Res",
+   "source": "rPPG-Toolbox",
+   "mae": 1.7,
+   "within5": 95.9,
+   "clip_mae": 1.08,
+   "compute": 0.05,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "iBVP_FactorizePhys_FSAM_Res",
+   "source": "rPPG-Toolbox",
+   "mae": 2.1,
+   "within5": 93.9,
+   "clip_mae": 1.12,
+   "compute": 0.06,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "ME-flow.rlap",
+   "source": "open-rppg",
+   "mae": 3.03,
+   "within5": 90.5,
+   "clip_mae": 0.83,
+   "compute": 0.46,
+   "licence": "MIT",
+   "recordings": 8
+  },
+  {
+   "name": "POS",
+   "source": "classical",
+   "mae": 3.33,
+   "within5": 89.5,
+   "clip_mae": 1.15,
+   "compute": 0.0,
+   "licence": "none needed",
+   "recordings": 8
+  },
+  {
+   "name": "PhysNet.rlap",
+   "source": "open-rppg",
+   "mae": 3.41,
+   "within5": 92.8,
+   "clip_mae": 0.48,
+   "compute": 0.1,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_FactorizePhys_FSAM_Res",
+   "source": "rPPG-Toolbox",
+   "mae": 3.6,
+   "within5": 89.5,
+   "clip_mae": 1.15,
+   "compute": 0.05,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "LGI",
+   "source": "classical",
+   "mae": 6.1,
+   "within5": 80.2,
+   "clip_mae": 0.45,
+   "compute": 0.0,
+   "licence": "none needed",
+   "recordings": 8
+  },
+  {
+   "name": "PhysFormer.rlap",
+   "source": "open-rppg",
+   "mae": 6.52,
+   "within5": 88.2,
+   "clip_mae": 0.25,
+   "compute": 1.09,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "CHROM",
+   "source": "classical",
+   "mae": 6.61,
+   "within5": 76.2,
+   "clip_mae": 0.45,
+   "compute": 0.0,
+   "licence": "none needed",
+   "recordings": 8
+  },
+  {
+   "name": "GREEN",
+   "source": "classical",
+   "mae": 9.21,
+   "within5": 72.2,
+   "clip_mae": 8.97,
+   "compute": 0.0,
+   "licence": "none needed",
+   "recordings": 8
+  },
+  {
+   "name": "ME-flow.pure",
+   "source": "open-rppg",
+   "mae": 9.86,
+   "within5": 77.8,
+   "clip_mae": 0.12,
+   "compute": 0.77,
+   "licence": "MIT",
+   "recordings": 8
+  },
+  {
+   "name": "EfficientPhys.rlap",
+   "source": "open-rppg",
+   "mae": 10.01,
+   "within5": 49.8,
+   "clip_mae": 6.75,
+   "compute": 0.34,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "ME-chunk.pure",
+   "source": "open-rppg",
+   "mae": 11.06,
+   "within5": 78.0,
+   "clip_mae": 0.15,
+   "compute": 0.63,
+   "licence": "MIT",
+   "recordings": 8
+  },
+  {
+   "name": "EfficientPhys.pure",
+   "source": "open-rppg",
+   "mae": 11.3,
+   "within5": 33.5,
+   "clip_mae": 9.47,
+   "compute": 0.32,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "BP4D_PseudoLabel_EfficientPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 12.17,
+   "within5": 63.9,
+   "clip_mae": 9.37,
+   "compute": 0.12,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_DeepPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 12.7,
+   "within5": 43.1,
+   "clip_mae": 11.9,
+   "compute": 0.22,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_EfficientPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 12.78,
+   "within5": 58.8,
+   "clip_mae": 7.35,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "BP4D_PseudoLabel_PhysNet_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 13.01,
+   "within5": 58.6,
+   "clip_mae": 10.7,
+   "compute": 0.12,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PhysNet.pure",
+   "source": "open-rppg",
+   "mae": 13.31,
+   "within5": 53.0,
+   "clip_mae": 18.62,
+   "compute": 0.05,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_EfficientPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 14.96,
+   "within5": 38.7,
+   "clip_mae": 15.45,
+   "compute": 0.12,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PBV",
+   "source": "classical",
+   "mae": 15.13,
+   "within5": 56.0,
+   "clip_mae": 11.2,
+   "compute": 0.0,
+   "licence": "none needed",
+   "recordings": 8
+  },
+  {
+   "name": "iBVP_EfficientPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 16.1,
+   "within5": 57.5,
+   "clip_mae": 14.97,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "RhythmMamba.rlap",
+   "source": "open-rppg",
+   "mae": 17.09,
+   "within5": 52.3,
+   "clip_mae": 18.97,
+   "compute": 0.55,
+   "licence": "see paper",
+   "recordings": 6
+  },
+  {
+   "name": "BP4D_PseudoLabel_TSCAN",
+   "source": "rPPG-Toolbox",
+   "mae": 18.18,
+   "within5": 23.3,
+   "clip_mae": 21.47,
+   "compute": 0.2,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_FactorizePhys_FSAM_Res",
+   "source": "rPPG-Toolbox",
+   "mae": 18.47,
+   "within5": 54.7,
+   "clip_mae": 10.62,
+   "compute": 0.05,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "RhythmMamba.pure",
+   "source": "open-rppg",
+   "mae": 18.8,
+   "within5": 40.2,
+   "clip_mae": 22.47,
+   "compute": 0.46,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_PhysFormer_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 18.81,
+   "within5": 15.1,
+   "clip_mae": 22.73,
+   "compute": 0.37,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "MA-UBFC_efficientphys",
+   "source": "rPPG-Toolbox",
+   "mae": 21.47,
+   "within5": 44.5,
+   "clip_mae": 15.85,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_DeepPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 22.09,
+   "within5": 13.8,
+   "clip_mae": 26.88,
+   "compute": 0.2,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "MA-UBFC_tscan",
+   "source": "rPPG-Toolbox",
+   "mae": 22.51,
+   "within5": 3.3,
+   "clip_mae": 22.7,
+   "compute": 0.2,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_TSCAN",
+   "source": "rPPG-Toolbox",
+   "mae": 23.14,
+   "within5": 13.8,
+   "clip_mae": 22.5,
+   "compute": 0.21,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "MA-UBFC_physnet",
+   "source": "rPPG-Toolbox",
+   "mae": 23.67,
+   "within5": 2.0,
+   "clip_mae": 24.08,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_TSCAN",
+   "source": "rPPG-Toolbox",
+   "mae": 24.08,
+   "within5": 2.6,
+   "clip_mae": 23.75,
+   "compute": 0.21,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_DeepPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 24.08,
+   "within5": 2.3,
+   "clip_mae": 25.1,
+   "compute": 0.2,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "UBFC-rPPG_PhysNet_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 24.13,
+   "within5": 0.3,
+   "clip_mae": 24.08,
+   "compute": 0.12,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_PhysNet_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 24.16,
+   "within5": 0.3,
+   "clip_mae": 24.08,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_EfficientPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 24.41,
+   "within5": 11.6,
+   "clip_mae": 23.82,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "MA-UBFC_deepphys",
+   "source": "rPPG-Toolbox",
+   "mae": 24.48,
+   "within5": 3.1,
+   "clip_mae": 25.1,
+   "compute": 0.2,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "BP4D_PseudoLabel_DeepPhys",
+   "source": "rPPG-Toolbox",
+   "mae": 24.57,
+   "within5": 3.3,
+   "clip_mae": 24.93,
+   "compute": 0.21,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PhysFormer.pure",
+   "source": "open-rppg",
+   "mae": 24.74,
+   "within5": 41.8,
+   "clip_mae": 28.95,
+   "compute": 0.98,
+   "licence": "see paper",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_TSCAN",
+   "source": "rPPG-Toolbox",
+   "mae": 27.96,
+   "within5": 6.1,
+   "clip_mae": 33.33,
+   "compute": 0.19,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "PURE_PhysFormer_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 34.08,
+   "within5": 10.0,
+   "clip_mae": 39.08,
+   "compute": 0.32,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_PhysFormer_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 50.92,
+   "within5": 0.3,
+   "clip_mae": 47.62,
+   "compute": 0.35,
+   "licence": "RAIL",
+   "recordings": 8
+  },
+  {
+   "name": "SCAMPS_PhysNet_DiffNormalized",
+   "source": "rPPG-Toolbox",
+   "mae": 56.01,
+   "within5": 0.0,
+   "clip_mae": 63.42,
+   "compute": 0.11,
+   "licence": "RAIL",
+   "recordings": 8
+  }
+ ]
+}

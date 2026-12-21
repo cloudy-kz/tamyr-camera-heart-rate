@@ -1,38 +1,51 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark" class="is-booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tamyr: пульс по камере, бесплатно и офлайн</title>
-<meta name="description" content="Бесплатная открытая альтернатива платным rPPG-сервисам (Binah.ai, Shen.AI, NuraLogix, Saqtau AI): пульс по камере телефона или ноутбука прямо в браузере, без серверов и регистрации.">
+<!-- seo -->
+<title>Tamyr: free heart rate monitor by camera, open source</title>
+<meta name="description" content="Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tamyr">
+<meta property="og:title" content="Tamyr: free heart rate monitor by camera, open source">
+<meta property="og:description" content="Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tamyr", "description": "Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.", "applicationCategory": "HealthApplication", "operatingSystem": "Any modern browser", "browserRequirements": "Requires JavaScript and a camera", "isAccessibleForFree": true, "inLanguage": ["en", "ru", "kk"], "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Heart rate from a face video", "Works offline", "On-device processing", "History and PDF, CSV, JSON export"]}</script>
+<!-- /seo -->
 <meta name="theme-color" content="#0E0F11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="src/i18n.js"><link rel="modulepreload" href="src/store.js"><link rel="modulepreload" href="src/engine.js"><link rel="modulepreload" href="src/dsp.js"><link rel="modulepreload" href="src/face.js"><link rel="modulepreload" href="src/tracking.js"><link rel="modulepreload" href="src/assets.js">
+<script>/* theme before the first paint */(function(){var t='auto';try{t=JSON.parse(localStorage.getItem('tamyr.settings')).theme||t}catch(e){}if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="app" data-tab="measure" data-phase="idle">
+<p class="boot-fail">The app did not load. <a href="./">Reload</a></p>
+<noscript><p class="boot-fail boot-fail--on">Measuring needs JavaScript.</p></noscript>
 <svg class="sprite" aria-hidden="true"><symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8l4 -16l3 8h4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16 M4 15l4 -6l4 2l4 -5l4 4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0 -6z M10.3 4.3c.4 -1.7 3 -1.7 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5 -.9 3.3 .8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8 .4 1.8 3 0 3.4a1.7 1.7 0 0 0 -1 2.6c.9 1.5 -.8 3.3 -2.4 2.4a1.7 1.7 0 0 0 -2.6 1c-.4 1.8 -3 1.8 -3.4 0a1.7 1.7 0 0 0 -2.5 -1c-1.6 .9 -3.3 -.8 -2.4 -2.4a1.7 1.7 0 0 0 -1.1 -2.6c-1.7 -.4 -1.7 -3 0 -3.4a1.7 1.7 0 0 0 1.1 -2.5c-.9 -1.6 .8 -3.3 2.4 -2.4c1 .6 2.3 .1 2.5 -1.1z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5 -3.5 8 -8 9c-4.5 -1 -8 -4 -8 -9v-6z M9 12l2 2l4 -4"/></symbol><symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2 M9 10h.01 M15 10h.01 M9.5 15a3.5 3.5 0 0 0 5 0"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M15 10l4.6 -2.3a1 1 0 0 1 1.4 .9v6.8a1 1 0 0 1 -1.4 .9l-4.6 -2.3z M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z M3 12h1 M12 3v1 M20 12h1 M12 20v1 M5.6 5.6l.7 .7 M18.4 5.6l-.7 .7 M17.7 17.7l.7 .7 M6.3 17.7l-.7 .7"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 4a1 1 0 0 1 1 -1h8a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1z M11 5h2 M12 17v.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2 M7 11l5 5l5 -5 M12 4v12"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4 M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 7v5l3 3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M11.5 3a17 17 0 0 0 0 18 M12.5 3a17 17 0 0 1 0 18"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z M8 11v-4a4 4 0 1 1 8 0v4"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 18h.01 M9.2 15.2a4 4 0 0 1 5.6 0 M6.3 12.3a8 8 0 0 1 11.4 0 M3.5 9.4a12 12 0 0 1 17 0"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4 M17 8l4 4l-4 4 M14 4l-4 16"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16 M10 11v6 M14 11v6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2 M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19.5 12.6l-7.5 7.4l-7.5 -7.4a5 5 0 1 1 7.5 -6.6a5 5 0 1 1 7.5 6.6"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M18 9l3 3l-3 3 M15 12h6 M6 9l-3 3l3 3 M3 12h6 M9 18l3 3l3 -3 M12 15v6 M15 6l-3 -3l-3 3 M12 3v6"/></symbol></svg>
 <header class="top">
   <a class="brand" href="./"><img class="brand__mark" src="assets/icon.svg" alt="" width="28" height="28">Tamyr</a>
-  <nav class="nav" data-label="sections"><button class="nav__i" data-go="measure"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span data-t="navMeasure"></span></button><button class="nav__i" data-go="history"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="history"></span></button><button class="nav__i" data-go="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings"></span></button><button class="nav__i" data-go="about"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="accuracy"></span></button></nav>
+  <nav class="nav" data-label="sections"><button class="nav__i" data-go="measure"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span data-t="navMeasure">Measure</span></button><button class="nav__i" data-go="history"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="history">History</span></button><button class="nav__i" data-go="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings">Settings</span></button><button class="nav__i" data-go="about"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="accuracy">Accuracy</span></button></nav>
   <div class="top__end">
-    <span class="chip chip--flat"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="onDevice"></span></span>
+    <span class="chip chip--flat"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="onDevice">On device</span></span>
     <button class="chip" id="lang" data-label="language"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span id="lang-code"></span></button>
   </div>
 </header>
 
 <main class="view view--welcome welcome">
   <div class="welcome__body">
-    <h1 class="display" data-t="welcomeTitle"></h1>
+    <h1 class="display" data-t="welcomeTitle">Heart rate by camera. Free.</h1>
     <ul class="facts">
-      <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="fact1"></span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><span data-t="fact2"></span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span data-t="fact3"></span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="fact1">Video never leaves your device</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><span data-t="fact2">Works without internet</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span data-t="fact3">Open source</span></li>
     </ul>
     <div class="seg" id="welcome-lang" role="group" data-label="language"></div>
-    <button class="btn" id="welcome-go"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="cameraOn"></span></button>
+    <button class="btn" id="welcome-go"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="cameraOn">Turn on camera</span></button>
   </div>
 </main>
 
@@ -49,56 +62,56 @@
 
   <section class="panel">
     <div class="state state--idle">
-      <div class="between"><h1 class="h1" data-t="measureTitle"></h1><button class="chip" data-dur data-label="duration"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-dur-text></span></button></div>
+      <div class="between"><h1 class="h1" data-t="measureTitle">Heart rate</h1><button class="chip" data-dur data-label="duration"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-dur-text></span></button></div>
       <ul class="checks" id="checks" data-label="ready">
-        <li data-check="light"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span data-t="light"></span></li>
-        <li data-check="face"><svg class="ic" aria-hidden="true"><use href="#i-face"/></svg><span data-t="face"></span></li>
-        <li data-check="still"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-t="still"></span></li>
+        <li data-check="light"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span data-t="light">Light</span></li>
+        <li data-check="face"><svg class="ic" aria-hidden="true"><use href="#i-face"/></svg><span data-t="face">Face</span></li>
+        <li data-check="still"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-t="still">Still</span></li>
       </ul>
       <button class="btn" id="start" disabled></button>
-      <label class="btn btn--line btn--sm"><input class="sr" id="file" type="file" accept="video/*"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><span data-t="fromFile"></span></label>
+      <label class="btn btn--line btn--sm"><input class="sr" id="file" type="file" accept="video/*"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><span data-t="fromFile">Video file</span></label>
     </div>
 
     <div class="state state--scan">
-      <p class="big"><span id="bpm">--</span><span class="unit" data-t="bpm"></span></p>
-      <div class="stack"><div class="between"><span data-t="signal"></span><span id="signal"></span></div><div class="bars" id="bars" aria-hidden="true"></div></div>
-      <div class="stack"><div class="between"><span data-t="reliable"></span><span class="num" id="good"></span></div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
-      <button class="btn btn--2" id="stop" data-t="stop"></button>
+      <p class="big"><span id="bpm">--</span><span class="unit" data-t="bpm">bpm</span></p>
+      <div class="stack"><div class="between"><span data-t="signal">Signal</span><span id="signal"></span></div><div class="bars" id="bars" aria-hidden="true"></div></div>
+      <div class="stack"><div class="between"><span data-t="reliable">Reliable</span><span class="num" id="good"></span></div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+      <button class="btn btn--2" id="stop" data-t="stop">Stop</button>
     </div>
 
     <div class="state state--result" id="result">
-      <div class="between"><p class="big"><span id="r-bpm"></span><span class="unit" data-t="bpm"></span></p><time class="fine num" id="r-time"></time></div>
+      <div class="between"><p class="big"><span id="r-bpm"></span><span class="unit" data-t="bpm">bpm</span></p><time class="fine num" id="r-time"></time></div>
       <div class="stack"><div class="range"><i class="range__zone"></i><i class="range__mark" id="r-mark"></i></div><div class="between fine num"><span>50</span><span>60-100</span><span>120</span></div></div>
       <dl class="stats">
-        <div><dt data-t="spread"></dt><dd class="num" id="r-spread"></dd></div>
-        <div><dt data-t="reliable"></dt><dd class="num" id="r-good"></dd></div>
-        <div><dt data-t="usual"></dt><dd class="num" id="r-usual"></dd></div>
+        <div><dt data-t="spread">Spread</dt><dd class="num" id="r-spread"></dd></div>
+        <div><dt data-t="reliable">Reliable</dt><dd class="num" id="r-good"></dd></div>
+        <div><dt data-t="usual">Usual</dt><dd class="num" id="r-usual"></dd></div>
       </dl>
       <div class="row row--scroll" id="tags" role="group" data-label="when"></div>
-      <div class="tap" id="tap-box" hidden><button class="tap__pad" id="tap" data-t="tap"></button><p id="tap-out" role="status"></p></div>
+      <div class="tap" id="tap-box" hidden><button class="tap__pad" id="tap" data-t="tap">Tap</button><p id="tap-out" role="status"></p></div>
       <div class="actions">
         <button class="btn" id="save"></button>
-        <button class="btn btn--line btn--sm" data-again><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="again"></span></button>
-        <button class="btn btn--line btn--sm" id="tap-open" aria-expanded="false" aria-controls="tap-box"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span data-t="check"></span></button>
+        <button class="btn btn--line btn--sm" data-again><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="again">Again</span></button>
+        <button class="btn btn--line btn--sm" id="tap-open" aria-expanded="false" aria-controls="tap-box"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span data-t="check">Compare</span></button>
       </div>
     </div>
 
     <div class="state state--weak">
-      <div class="between"><h2 class="h1" data-t="weak"></h2><span class="fine num" id="w-good"></span></div>
+      <div class="between"><h2 class="h1" data-t="weak">Weak signal</h2><span class="fine num" id="w-good"></span></div>
       <ul class="why" id="why"></ul>
-      <button class="btn" data-again data-t="again"></button>
+      <button class="btn" data-again data-t="again">Again</button>
     </div>
   </section>
 </main>
 
 <main class="view view--history page">
-  <div class="between"><h1 class="h1" data-t="history"></h1>
-    <details class="menu" id="export"><summary class="chip"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-t="export"></span></summary>
-      <div class="menu__list"><button class="menu__i" id="report" data-t="pdf"></button><button class="menu__i" id="csv">CSV</button><button class="menu__i" id="json">JSON</button></div></details></div>
+  <div class="between"><h1 class="h1" data-t="history">History</h1>
+    <details class="menu" id="export"><summary class="chip"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-t="export">Export</span></summary>
+      <div class="menu__list"><button class="menu__i" id="report" data-t="pdf">PDF for a doctor</button><button class="menu__i" id="csv">CSV</button><button class="menu__i" id="json">JSON</button></div></details></div>
   <div class="seg" id="period" role="group" data-label="period"></div>
   <div class="g2">
     <section class="card">
-      <div class="kpis"><div><p class="fine" data-t="avg"></p><p class="big big--m"><span id="h-avg"></span><span class="unit" data-t="bpm"></span></p></div><div><p class="fine" data-t="trend"></p><p class="h1 num" id="h-trend"></p></div><div><p class="fine" data-t="count"></p><p class="h1 num" id="h-count"></p></div></div>
+      <div class="kpis"><div><p class="fine" data-t="avg">Average</p><p class="big big--m"><span id="h-avg"></span><span class="unit" data-t="bpm">bpm</span></p></div><div><p class="fine" data-t="trend">Trend</p><p class="h1 num" id="h-trend"></p></div><div><p class="fine" data-t="count">Scans</p><p class="h1 num" id="h-count"></p></div></div>
       <svg class="chart" id="chart" viewBox="0 0 600 200" role="img"></svg>
     </section>
     <section class="card"><ol class="list" id="h-list"></ol></section>
@@ -106,34 +119,39 @@
 </main>
 
 <main class="view view--settings page">
-  <h1 class="h1" data-t="settings"></h1>
+  <h1 class="h1" data-t="settings">Settings</h1>
   <section class="card"><ul class="rows">
-    <li><span data-t="profile"></span><span class="row" id="profiles"></span></li>
-    <li><span data-t="theme"></span><div class="seg" id="theme" role="group" data-label="theme"></div></li>
-    <li><span data-t="language"></span><div class="seg" id="lang-seg" role="group" data-label="language"></div></li>
-    <li><span data-t="duration"></span><button class="chip" data-dur data-label="duration"><span data-dur-text></span></button></li>
-    <li><span data-t="sound" id="sound-l"></span><button class="sw" id="sound" role="switch" aria-labelledby="sound-l"></button></li>
-    <li id="vib-row"><span data-t="vibration" id="vib-l"></span><button class="sw" id="vib" role="switch" aria-labelledby="vib-l"></button></li>
-    <li><span data-t="server"></span><span class="mu" data-t="never"></span></li>
-    <li><span data-t="offline"></span><span id="offline"></span></li>
-    <li id="install-row" hidden><span data-t="app"></span><button class="chip" id="install" data-t="install"></button></li>
+    <li><span data-t="profile">Profile</span><span class="row"><span class="row" id="profiles"></span><button class="chip chip--icon" id="add-profile" data-label="addProfile"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></span></li>
+    <li><span data-t="theme">Theme</span><div class="seg" id="theme" role="group" data-label="theme"></div></li>
+    <li><span data-t="language">Language</span><div class="seg" id="lang-seg" role="group" data-label="language"></div></li>
+    <li><span data-t="duration">Duration</span><button class="chip" data-dur data-label="duration"><span data-dur-text></span></button></li>
+    <li><span data-t="sound" id="sound-l">Sound</span><button class="sw" id="sound" role="switch" aria-labelledby="sound-l"></button></li>
+    <li id="vib-row"><span data-t="vibration" id="vib-l">Vibration</span><button class="sw" id="vib" role="switch" aria-labelledby="vib-l"></button></li>
+    <li><span data-t="server">Sent to a server</span><span class="mu" data-t="never">Never</span></li>
+    <li><span data-t="offline">Offline</span><span id="offline"></span></li>
+    <li id="install-row" hidden><span data-t="app">App</span><button class="chip" id="install" data-t="install">Install</button></li>
   </ul></section>
-  <button class="btn btn--danger btn--sm" id="clear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="clear"></span></button>
+  <button class="btn btn--danger btn--sm" id="clear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="clear">Delete all data</span></button>
 </main>
 
 <main class="view view--about page">
-  <div class="between"><h1 class="h1" data-t="accuracy"></h1><a class="chip" id="repo" href="https://github.com/"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span data-t="source"></span></a></div>
-  <section class="card"><div class="kpis"><div><p class="big big--m"><span data-num="1.6"></span><span class="unit" data-t="bpm"></span></p><p class="fine" data-t="kpiError"></p></div><div><p class="h1 num">20/20</p><p class="fine" data-t="kpiWithin"></p></div><div><p class="h1 num" data-num="0.7"></p><p class="fine" data-t="kpiLive"></p></div></div></section>
-  <section class="card"><table class="t"><thead><tr><th scope="col" data-t="service"></th><th scope="col" data-t="error"></th><th scope="col" data-t="price"></th></tr></thead><tbody>
-    <tr><th scope="row">Tamyr</th><td class="num" data-num="1.6"></td><td class="ok">0</td></tr>
-    <tr><th scope="row">Saqtau AI</th><td class="num"><span data-num="3.1"></span>*</td><td class="mu" data-t="na"></td></tr>
-    <tr><th scope="row">Shen.AI</th><td class="mu" data-t="na"></td><td data-t="priceShen"></td></tr>
-    <tr><th scope="row">Upvio</th><td class="mu" data-t="na"></td><td data-t="priceUpvio"></td></tr>
-    <tr><th scope="row">Binah.ai</th><td class="mu" data-t="na"></td><td data-t="onRequest"></td></tr>
-  </tbody></table><p class="fine" data-t="claimed"></p></section>
+  <div class="between"><h1 class="h1" data-t="accuracy">Accuracy</h1><a class="chip" id="repo" href="https://github.com/"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span data-t="source">Code</span></a></div>
+  <div class="seg" id="about-seg" role="group" data-label="accuracy"></div>
+  <section class="card" data-pane="own">
+    <div class="kpis"><div><p class="big big--m"><span data-num="1.1">1.1</span><span class="unit" data-t="bpm">bpm</span></p><p class="fine" data-t="kpiError">error, 30 s scan</p></div><div><p class="h1 num">37/38</p><p class="fine" data-t="kpiWithin">within ±5</p></div><div><p class="h1 num" data-num="0.7">0.7</p><p class="fine" data-t="kpiLive">live readings</p></div></div>
+    <table class="t"><thead><tr><th scope="col" data-t="test">Test</th><th scope="col" data-t="error">Error</th><th scope="col" data-t="within">Within ±5</th><th scope="col" data-t="answered">Gave a number</th></tr></thead><tbody>
+      <tr><th scope="row" data-t="scan30">30 s scan</th><td class="num" data-num="1.1">1.1</td><td class="num">37/38</td><td class="num">38/40</td></tr>
+      <tr><th scope="row" data-t="scan60">60 s scan</th><td class="num" data-num="1.6">1.6</td><td class="num">20/20</td><td class="num">20/20</td></tr>
+      <tr><th scope="row" data-t="live">Live readings</th><td class="num" data-num="0.7">0.7</td><td class="num">100%</td><td class="num">68%</td></tr>
+      <tr><th scope="row" data-t="guess">Answering 77 for everyone</th><td class="num" data-num="11.9">11.9</td><td class="mu">-</td><td class="mu">-</td></tr>
+    </tbody></table>
+    <a class="link" data-page="accuracy/" href="accuracy/" data-t="howTested">How we tested</a>
+  </section>
+  <section class="card" data-pane="models" hidden><table class="t"><thead><tr><th scope="col" data-t="model">Model</th><th scope="col" data-t="error">Error</th><th scope="col" data-t="within">Within ±5</th></tr></thead><tbody id="models"></tbody></table><a class="link" data-page="benchmark/" href="benchmark/" data-t="allModels">All 45 models</a></section>
+  <section class="card" data-pane="services" hidden><table class="t"><thead><tr><th scope="col" data-t="service">Service</th><th scope="col" data-t="perScan">Per scan</th><th scope="col" data-t="error">Error</th><th scope="col" class="wide" data-t="people">People</th><th scope="col" class="wide" data-t="metrics">Measures</th></tr></thead><tbody id="services"></tbody></table><p class="fine" data-t="claimed">Published by each company, conditions differ. * RMSE, FDA</p><a class="link" data-page="alternatives/" href="alternatives/" data-t="allServices">All services, prices and sources</a></section>
 </main>
 
-<nav class="dock" data-label="sections"><button class="nav__i" data-go="measure"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span data-t="navMeasure"></span></button><button class="nav__i" data-go="history"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="history"></span></button><button class="nav__i" data-go="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings"></span></button><button class="nav__i" data-go="about"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="accuracy"></span></button></nav>
-<script type="module" src="src/app.js"></script>
+<nav class="dock" data-label="sections"><button class="nav__i" data-go="measure"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span data-t="navMeasure">Measure</span></button><button class="nav__i" data-go="history"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="history">History</span></button><button class="nav__i" data-go="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span data-t="settings">Settings</span></button><button class="nav__i" data-go="about"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="accuracy">Accuracy</span></button></nav>
+<script type="module" src="src/app.js" onerror="document.documentElement.classList.add('is-failed')"></script>
 </body>
 </html>

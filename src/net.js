@@ -7,11 +7,12 @@ const url = p => new URL(p, import.meta.url).href;
 ort.env.wasm.wasmPaths = url('../vendor/ort/');
 ort.env.wasm.numThreads = 1;                // no cross-origin isolation needed, works on any static host
 
-export async function createNet() {
+export async function createNet(urls = {}) {
+  if (urls.ortWasm) ort.env.wasm.wasmPaths = { wasm: urls.ortWasm, mjs: url('../vendor/ort/ort-wasm-simd-threaded.mjs') };
   const [session, manifest, raw] = await Promise.all([
-    ort.InferenceSession.create(url('../models/me_rppg.onnx'), { executionProviders: ['wasm'] }),
+    ort.InferenceSession.create(urls.netModel || url('../models/me_rppg.onnx'), { executionProviders: ['wasm'] }),
     fetch(url('../models/me_rppg.state.json')).then(r => r.json()),
-    fetch(url('../models/me_rppg.state.bin')).then(r => r.arrayBuffer()),
+    fetch(urls.netState || url('../models/me_rppg.state.bin')).then(r => r.arrayBuffer()),
   ]);
   const inputs = session.inputNames, outputs = session.outputNames;
   let state, last;

@@ -1,8 +1,10 @@
-# Tamyr
+# Tamyr: free heart rate monitor by camera
 
-**Free, open-source pulse check from your camera. It runs in the browser, works offline, and your video never leaves the device.**
+**Open-source rPPG in the browser. Measure your pulse with a phone or laptop camera, offline, and keep the video on your device. A free alternative to Binah.ai, Shen.AI and NuraLogix when you need pulse.**
 
-[Русская версия](README.ru.md) · [Accuracy](docs/ACCURACY.md) · [Model comparison](docs/RESEARCH.md) · [Paid alternatives and prices](docs/ALTERNATIVES.md) (Russian)
+[Русская версия](README.ru.md) · [Accuracy](docs/ACCURACY.md) · [45 models compared](docs/RESEARCH.md) · [Paid services and prices](docs/ALTERNATIVES.md)
+
+![Tamyr on a phone: start screen, history and the model comparison](assets/social.png)
 
 Look at the camera for 30 seconds and get your heart rate. No account, no server, no limits. The code is MIT-licensed, so you can build it into your own product, including a commercial one.
 
@@ -22,16 +24,16 @@ The test videos come from a webcam. Phones have not been tested against a sensor
 
 ## Instead of a paid service
 
-| Service | Price | Runs on the device | Open source |
-|---|---|---|---|
-| **Tamyr** | **0** | yes | yes |
-| Shen.AI | from €500 a month for 500 scans | yes | no |
-| Upvio | $500 for 500 scans | not checked | no |
-| Binah.ai | on request | not checked | no |
-| NuraLogix DeepAffex | on request | no, cloud | no |
-| Saqtau AI | not published | not checked | no |
+| Service | Price | Video processed | Pulse error it publishes | Open source |
+|---|---|---|---|---|
+| **Tamyr** | **0** | on the device | 1.1 bpm, 20 people | yes |
+| Shen.AI | from €500 a month | on the device | 0.14 bpm, 35 people | no |
+| Binah.ai | on request | on the device | 0.7 bpm, 4,246 people | no |
+| VitalLens | free to 40 scans, then from $19 a month | cloud | 1.57 bpm, 422 people | API closed, clients open |
+| Upvio | $500 for 500 scans | on the device | ±1 to 3 bpm | no |
+| Saqtau AI | not published | not stated | 3.1 bpm, 56 people | no |
 
-Prices were checked on 21 December 2026. Sources and more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md). Paid services often add blood pressure, oxygen or stress. Tamyr measures pulse only, because we could not verify the rest.
+Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse only, because we could not verify the rest. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
 
 ## Which model is best
 
@@ -88,6 +90,18 @@ Run the tests with `node --test tests/`.
 - Tests across skin tones and in dim light
 - A native speaker to check the Kazakh interface
 - Corrections to the price list
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To cite the project, use [CITATION.cff](CITATION.cff).
+
+## Questions
+
+**Does it work on iPhone and Android?** It is a web page, so it opens in a phone browser and can be installed as an app. We have tested it in desktop Chrome at phone sizes, not yet on real phones against a sensor.
+
+**Is my video uploaded?** No. There is no server. History stays in the browser's own storage.
+
+**Can I use it in a commercial product?** Yes. The code and the ME-rPPG weights are MIT-licensed.
+
+**Does it measure blood pressure, oxygen or stress?** No.
 
 ## Licence
 

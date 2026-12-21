@@ -41,6 +41,8 @@ Tamyr does not show blood pressure, oxygen, stress or heart rate variability. We
 
 ## Compared with paid services
 
-We found one competitor with a comparable public figure. Saqtau AI's own video states an average error of 3.1 bpm and 73% of readings within 5 bpm on 56 people. Different people, cameras and conditions make a direct ranking unfair, and we found no independent check of that figure. Prices and claims of other services are in [ALTERNATIVES.md](ALTERNATIVES.md) (Russian).
+Several companies publish smaller errors than ours. Binah.ai reports 0.7 bpm on 4,246 people and a study supported by Shen.AI reports 0.14 bpm on 35. Those tests used seated people in controlled light, and Binah.ai left out recordings with very low signal quality. VitalLens reports 1.57 bpm on 422 people. Saqtau AI's video gives 3.1 bpm on 56.
+
+These numbers cannot rank the services, because everyone tested different people under different conditions. Ours has one advantage: the data is public and the scripts are here, so you can check it. All figures with sources are in [ALTERNATIVES.md](ALTERNATIVES.md).
 
 Tamyr is not a medical device.

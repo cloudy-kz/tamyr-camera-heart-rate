@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rPPG model benchmark: 45 open models and methods on the same videos</title>
+<meta name="description" content="ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tamyr">
+<meta property="og:title" content="rPPG model benchmark: 45 open models and methods on the same videos">
+<meta property="og:description" content="ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "rPPG model benchmark: 45 open models and methods on the same videos", "description": "ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.", "inLanguage": "en", "dateModified": "2026-12-21", "isAccessibleForFree": true, "author": {"@type": "Organization", "name": "Tamyr"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "rPPG model benchmark on MCD-rPPG", "description": "ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.", "license": "https://opensource.org/license/mit", "isAccessibleForFree": true, "dateModified": "2026-12-21", "creator": {"@type": "Organization", "name": "Tamyr"}, "variableMeasured": ["mean absolute error, bpm", "share within 5 bpm", "CPU seconds per second of video"]}</script>
+</head>
+<body class="app">
+<header class="top"><a class="brand" href="../"><img class="brand__mark" src="../assets/icon.svg" alt="" width="28" height="28">Tamyr</a><nav class="nav" aria-label="Pages"><a class="nav__i" href="../alternatives/">Services</a><a class="nav__i" aria-current="page" href="../benchmark/">Models</a><a class="nav__i" href="../accuracy/">Accuracy</a></nav><div class="top__end"><a class="chip" hreflang="ru" lang="ru" href="../ru/benchmark/">Русский</a></div></header>
+<main class="doc">
+<h1 id="which-camera-pulse-model-works-best">Which camera-pulse model works best?</h1>
+<p>We ran 45 published models and classical methods on the same videos, with the same face crops and the same heart-rate estimator. This page has every result, including the ones that failed and the ones where our own method loses.</p>
+<p>Accuracy of the finished app is in <a href="../accuracy/">ACCURACY.md</a>. Paid services and their prices are in <a href="../alternatives/">ALTERNATIVES.md</a>. Commands to repeat everything are in <a href="../research/README.md">research/README.md</a>.</p>
+<h2 id="short-answer">Short answer</h2>
+<ul>
+<li><strong>Use ME-rPPG.</strong> Its <code>ME-chunk.rlap</code> weights had the lowest error of the published models (1.65 bpm). The code and weights are MIT-licensed, and the streaming version (<code>ME-flow.rlap</code>, 3.03 bpm) is 2.5 MB and runs in a browser.</li>
+<li><strong>FactorizePhys is nearly as accurate</strong> (1.70 bpm) and about 9 times faster on our CPU. Its weights carry a Responsible AI licence with use restrictions.</li>
+<li><strong>Without a neural network, use POS.</strong> It scored 3.33 bpm, ahead of most of the networks, and costs almost nothing to compute.</li>
+<li><strong>Training data matters more than architecture.</strong> The same PhysNet scores 3.41 bpm when trained on RLAP and 13.31 when trained on PURE. ME-flow goes from 3.03 to 9.86, PhysFormer from 6.52 to 24.74.</li>
+<li><strong>Knowing when to stay silent helps more than a better model.</strong> Our combined method is not the most accurate if it must answer every second. It is the most accurate on the seconds it chooses to show.</li>
+</ul>
+<h2 id="all-models">All models</h2>
+<p>Eight recordings, one per person, about 60 seconds each. Every model gives a reading for each 10-second window, one second apart. Lower error is better.</p>
+<ul>
+<li><strong>Window error</strong>: mean absolute error over the 10-second windows, bpm.</li>
+<li><strong>Within 5</strong>: share of windows no more than 5 bpm off.</li>
+<li><strong>Clip error</strong>: error of a single estimate over the whole recording, bpm. With eight recordings, this column is noisy.</li>
+<li><strong>Compute</strong>: seconds of processing per second of video on a laptop CPU (Intel i5-1155G7). Above 1 is slower than real time.</li>
+</ul>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model</th>
+<th>Source</th>
+<th>Window error</th>
+<th>Within 5, %</th>
+<th>Clip error</th>
+<th>Compute</th>
+<th>Licence of the weights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ME-chunk.rlap</td>
+<td>open-rppg</td>
+<td>1.65</td>
+<td>96.5</td>
+<td>0.75</td>
+<td>0.44</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PURE_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>1.70</td>
+<td>95.9</td>
+<td>1.08</td>
+<td>0.05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>3</td>
+<td>iBVP_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>2.10</td>
+<td>93.9</td>
+<td>1.12</td>
+<td>0.06</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ME-flow.rlap</td>
+<td>open-rppg</td>
+<td>3.03</td>
+<td>90.5</td>
+<td>0.83</td>
+<td>0.46</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>5</td>
+<td>POS</td>
+<td>classical</td>
+<td>3.33</td>
+<td>89.5</td>
+<td>1.15</td>
+<td>&lt;0.01</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>6</td>
+<td>PhysNet.rlap</td>
+<td>open-rppg</td>
+<td>3.41</td>
+<td>92.8</td>
+<td>0.48</td>
+<td>0.10</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>7</td>
+<td>UBFC-rPPG_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>3.60</td>
+<td>89.5</td>
+<td>1.15</td>
+<td>0.05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>8</td>
+<td>LGI</td>
+<td>classical</td>
+<td>6.10</td>
+<td>80.2</td>
+<td>0.45</td>
+<td>&lt;0.01</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>9</td>
+<td>PhysFormer.rlap</td>
+<td>open-rppg</td>
+<td>6.52</td>
+<td>88.2</td>
+<td>0.25</td>
+<td>1.09</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CHROM</td>
+<td>classical</td>
+<td>6.61</td>
+<td>76.2</td>
+<td>0.45</td>
+<td>&lt;0.01</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>11</td>
+<td>GREEN</td>
+<td>classical</td>
+<td>9.21</td>
+<td>72.2</td>
+<td>8.97</td>
+<td>&lt;0.01</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ME-flow.pure</td>
+<td>open-rppg</td>
+<td>9.86</td>
+<td>77.8</td>
+<td>0.12</td>
+<td>0.77</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>13</td>
+<td>EfficientPhys.rlap</td>
+<td>open-rppg</td>
+<td>10.01</td>
+<td>49.8</td>
+<td>6.75</td>
+<td>0.34</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ME-chunk.pure</td>
+<td>open-rppg</td>
+<td>11.06</td>
+<td>78.0</td>
+<td>0.15</td>
+<td>0.63</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>15</td>
+<td>EfficientPhys.pure</td>
+<td>open-rppg</td>
+<td>11.30</td>
+<td>33.5</td>
+<td>9.47</td>
+<td>0.32</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>16</td>
+<td>BP4D_PseudoLabel_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12.17</td>
+<td>63.9</td>
+<td>9.37</td>
+<td>0.12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>17</td>
+<td>SCAMPS_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12.70</td>
+<td>43.1</td>
+<td>11.90</td>
+<td>0.22</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>18</td>
+<td>PURE_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12.78</td>
+<td>58.8</td>
+<td>7.35</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>19</td>
+<td>BP4D_PseudoLabel_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>13.01</td>
+<td>58.6</td>
+<td>10.70</td>
+<td>0.12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>20</td>
+<td>PhysNet.pure</td>
+<td>open-rppg</td>
+<td>13.31</td>
+<td>53.0</td>
+<td>18.62</td>
+<td>0.05</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>21</td>
+<td>UBFC-rPPG_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>14.96</td>
+<td>38.7</td>
+<td>15.45</td>
+<td>0.12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>22</td>
+<td>PBV</td>
+<td>classical</td>
+<td>15.13</td>
+<td>56.0</td>
+<td>11.20</td>
+<td>&lt;0.01</td>
+<td>none needed</td>
+</tr>
+<tr>
+<td>23</td>
+<td>iBVP_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>16.10</td>
+<td>57.5</td>
+<td>14.97</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>24</td>
+<td>RhythmMamba.rlap (6 of 8 recordings)</td>
+<td>open-rppg</td>
+<td>17.09</td>
+<td>52.3</td>
+<td>18.97</td>
+<td>0.55</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>25</td>
+<td>BP4D_PseudoLabel_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>18.18</td>
+<td>23.3</td>
+<td>21.47</td>
+<td>0.20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>26</td>
+<td>SCAMPS_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>18.47</td>
+<td>54.7</td>
+<td>10.62</td>
+<td>0.05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>27</td>
+<td>RhythmMamba.pure</td>
+<td>open-rppg</td>
+<td>18.80</td>
+<td>40.2</td>
+<td>22.47</td>
+<td>0.46</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>28</td>
+<td>UBFC-rPPG_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>18.81</td>
+<td>15.1</td>
+<td>22.73</td>
+<td>0.37</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>29</td>
+<td>MA-UBFC_efficientphys</td>
+<td>rPPG-Toolbox</td>
+<td>21.47</td>
+<td>44.5</td>
+<td>15.85</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>30</td>
+<td>UBFC-rPPG_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>22.09</td>
+<td>13.8</td>
+<td>26.88</td>
+<td>0.20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>31</td>
+<td>MA-UBFC_tscan</td>
+<td>rPPG-Toolbox</td>
+<td>22.51</td>
+<td>3.3</td>
+<td>22.70</td>
+<td>0.20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>32</td>
+<td>UBFC-rPPG_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>23.14</td>
+<td>13.8</td>
+<td>22.50</td>
+<td>0.21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>33</td>
+<td>MA-UBFC_physnet</td>
+<td>rPPG-Toolbox</td>
+<td>23.67</td>
+<td>2.0</td>
+<td>24.08</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>34</td>
+<td>PURE_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>24.08</td>
+<td>2.6</td>
+<td>23.75</td>
+<td>0.21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>35</td>
+<td>PURE_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24.08</td>
+<td>2.3</td>
+<td>25.10</td>
+<td>0.20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>36</td>
+<td>UBFC-rPPG_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>24.13</td>
+<td>0.3</td>
+<td>24.08</td>
+<td>0.12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>37</td>
+<td>PURE_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>24.16</td>
+<td>0.3</td>
+<td>24.08</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>38</td>
+<td>SCAMPS_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24.41</td>
+<td>11.6</td>
+<td>23.82</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>39</td>
+<td>MA-UBFC_deepphys</td>
+<td>rPPG-Toolbox</td>
+<td>24.48</td>
+<td>3.1</td>
+<td>25.10</td>
+<td>0.20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>40</td>
+<td>BP4D_PseudoLabel_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24.57</td>
+<td>3.3</td>
+<td>24.93</td>
+<td>0.21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>41</td>
+<td>PhysFormer.pure</td>
+<td>open-rppg</td>
+<td>24.74</td>
+<td>41.8</td>
+<td>28.95</td>
+<td>0.98</td>
+<td>see paper</td>
+</tr>
+<tr>
+<td>42</td>
+<td>SCAMPS_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>27.96</td>
+<td>6.1</td>
+<td>33.33</td>
+<td>0.19</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>43</td>
+<td>PURE_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>34.08</td>
+<td>10.0</td>
+<td>39.08</td>
+<td>0.32</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>44</td>
+<td>SCAMPS_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>50.92</td>
+<td>0.3</td>
+<td>47.62</td>
+<td>0.35</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>45</td>
+<td>SCAMPS_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>56.01</td>
+<td>0.0</td>
+<td>63.42</td>
+<td>0.11</td>
+<td>RAIL</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>rlap</code>, <code>pure</code>, <code>UBFC-rPPG</code>, <code>iBVP</code>, <code>SCAMPS</code>, <code>BP4D</code> and <code>MA-UBFC</code> name the dataset the weights were trained on. "See paper" means open-rppg redistributes the weights under the terms of the original papers, so check before you use them. RAIL is the Responsible AI Source Code License.</p>
+<h3 id="read-this-table-with-care">Read this table with care</h3>
+<ul>
+<li><strong>Eight people is few.</strong> Differences of a few tenths between neighbours mean nothing. The gap between 2 and 20 does.</li>
+<li><strong>The bottom of the table is not a verdict on those models.</strong> Many rPPG-Toolbox weights land at 20 bpm or worse. Always answering the average pulse would give about 7. We fed every model the same face crop, which differs from the detector and crop those weights were trained with. That mismatch is the likeliest cause, and we have not confirmed it.</li>
+<li><strong>One dataset.</strong> All recordings come from MCD-rPPG, filmed in similar rooms with one webcam. Other cameras and lighting may reorder the table.</li>
+</ul>
+<h3 id="did-not-run">Did not run</h3>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PURE_RhythmFormer, UBFC-rPPG_RhythmFormer</td>
+<td>Our loader fed an input shape the model rejects</td>
+</tr>
+<tr>
+<td>PURE_iBVPNet</td>
+<td>Same, the output length did not match</td>
+</tr>
+<tr>
+<td>PURE_PhysMamba, UBFC-rPPG_PhysMamba</td>
+<td>Skipped. The model depends on <code>mamba_ssm</code>, which needs CUDA, and we tested on a CPU</td>
+</tr>
+<tr>
+<td>open-rppg PhysMamba, rlap and pure</td>
+<td>Started but produced no result on our CPU, cause not found</td>
+</tr>
+<tr>
+<td>BP4D_BigSmall, 3 folds</td>
+<td>Need a different two-stream input we did not build</td>
+</tr>
+<tr>
+<td>open-rppg TSCAN, rlap and pure</td>
+<td>Returned no usable signal</td>
+</tr>
+<tr>
+<td>open-rppg FacePhys</td>
+<td>Not run. The licence allows academic research only</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-tamyr-stands">Where Tamyr stands</h2>
+<p>Tamyr combines the ME-flow network with POS computed on six areas of the face. Each second it compares the seven signals, weights each by how clean its spectrum is, and withholds the reading when the result is unclear.</p>
+<p>The eight recordings above belong to the set we tuned Tamyr on, so our 1.05 bpm there is <strong>not</strong> a fair score and is left out of the table. The fair comparison uses people the engine never saw.</p>
+<p>Six held-out people, a reading forced every second (ten tuning recordings shown for contrast):</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Tuning, 10 people</th>
+<th>Held-out, 6 people</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Our tracker + network only</td>
+<td>1.30</td>
+<td><strong>1.71</strong></td>
+</tr>
+<tr>
+<td>Tamyr, combined</td>
+<td><strong>1.02</strong></td>
+<td>3.39</td>
+</tr>
+<tr>
+<td>ME-chunk.rlap in open-rppg</td>
+<td>1.76</td>
+<td>3.82</td>
+</tr>
+<tr>
+<td>ME-flow.rlap in open-rppg</td>
+<td>3.14</td>
+<td>7.85</td>
+</tr>
+</tbody>
+</table></div>
+<p>Our face tracking and crop improve the same network a lot. Combining it with the colour signals did not help on these six people when every reading counts. Six people cannot settle the question.</p>
+<p>All 20 held-out people, our pipeline only:</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Error, every second</th>
+<th>Error, shown seconds</th>
+<th>Seconds shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combined (in the app)</td>
+<td>2.50</td>
+<td><strong>0.67</strong></td>
+<td>68%</td>
+</tr>
+<tr>
+<td>Network only</td>
+<td><strong>2.16</strong></td>
+<td>0.90</td>
+<td>82%</td>
+</tr>
+<tr>
+<td>Colour signals only</td>
+<td>4.99</td>
+<td>0.78</td>
+<td>37%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At equal strictness, keeping the surest 68% of seconds from each variant, the combined method has an error of 0.67 bpm and the network alone 0.79. That is a small gain, and the reason the combination stays in the app: agreement between independent signals tells us which seconds to trust.</p>
+<h2 id="the-models-and-what-their-papers-report">The models and what their papers report</h2>
+<p>Published errors in bpm. "PURE to UBFC-rPPG" means trained on the first dataset and tested on the second. Figures come from the <a href="https://arxiv.org/abs/2210.00716">rPPG-Toolbox paper</a>, and those marked * from the authors of the model. Classical methods need no training, so their figure is simply the result on the test set.</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Year</th>
+<th>Idea</th>
+<th>Parameters</th>
+<th>Error, PURE to UBFC-rPPG</th>
+<th>Error, UBFC-rPPG to PURE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doi.org/10.1364/oe.16.021434">GREEN</a></td>
+<td>2008</td>
+<td>Green channel only</td>
+<td>0</td>
+<td>19.73</td>
+<td>10.09</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/tbme.2013.2266196">CHROM</a></td>
+<td>2013</td>
+<td>Colour differences that cancel motion</td>
+<td>0</td>
+<td>4.06</td>
+<td>5.77</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1088/0967-3334/35/9/1913">PBV</a></td>
+<td>2014</td>
+<td>Fixed direction of pulse colour change</td>
+<td>0</td>
+<td>15.90</td>
+<td>3.92</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/tbme.2016.2609282">POS</a></td>
+<td>2016</td>
+<td>Projection across the skin tone</td>
+<td>0</td>
+<td>4.08</td>
+<td>3.67</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1805.07888">DeepPhys</a></td>
+<td>2018</td>
+<td>Frame differences with attention</td>
+<td>0.53M</td>
+<td>1.21</td>
+<td>5.54</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1905.02419">PhysNet</a></td>
+<td>2019</td>
+<td>3D convolution from video to pulse wave</td>
+<td>0.77M</td>
+<td>0.98</td>
+<td>8.06</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2006.03790">TS-CAN</a></td>
+<td>2020</td>
+<td>Cheap 2D network that shifts features in time</td>
+<td>0.53M</td>
+<td>1.30</td>
+<td>3.69</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2111.12082">PhysFormer</a></td>
+<td>2022</td>
+<td>Video transformer</td>
+<td>7.38M</td>
+<td>1.44</td>
+<td>12.92</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2110.04447">EfficientPhys</a></td>
+<td>2023</td>
+<td>Raw frames, no preprocessing</td>
+<td>2.16M</td>
+<td>2.07</td>
+<td>5.47</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2411.01542">FactorizePhys</a></td>
+<td>2024</td>
+<td>Matrix-factorisation attention</td>
+<td>0.05M</td>
+<td>1.04*</td>
+<td>0.48*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2409.12031">PhysMamba</a></td>
+<td>2024</td>
+<td>State-space blocks at two speeds</td>
+<td>0.56M</td>
+<td>0.97*</td>
+<td>1.20*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2404.06483">RhythmMamba</a></td>
+<td>2025</td>
+<td>State-space model with frequency layers</td>
+<td>1.07M</td>
+<td>0.95*</td>
+<td>1.98*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2504.01774">ME-rPPG</a></td>
+<td>2025</td>
+<td>Streaming, keeps a small running state</td>
+<td>0.58M</td>
+<td>0.53*</td>
+<td>not found</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2512.06275">FacePhys</a></td>
+<td>2025</td>
+<td>ME-rPPG successor with a heart oscillator</td>
+<td>0.72M</td>
+<td>0.48*</td>
+<td>not found</td>
+</tr>
+</tbody>
+</table></div>
+<p>Published numbers look much better than ours, for three reasons worth knowing before you pick a model:</p>
+<ul>
+<li><strong>The usual test sets are easy.</strong> ME-rPPG reports 0.25 bpm on PURE and 5.38 on MMPD, a phone dataset with movement and varied skin tones. Its streaming version, the one Tamyr uses, reports 0.38 and 6.94.</li>
+<li><strong>One run can be lucky.</strong> The 0.48 of FactorizePhys is the best of ten training runs. The <a href="https://arxiv.org/abs/2411.01542">same paper</a> gives an average of 1.80 and a worst run of 4.31.</li>
+<li><strong>Preprocessing decides a lot.</strong> In the Toolbox paper, PhysNet has an error of 0.98 on frame differences and 11.17 on raw frames.</li>
+</ul>
+<p>On MCD-rPPG, the dataset we used, <a href="https://github.com/ksyegorov/mcd_rppg">its authors</a> report 3.80 for POS, 4.08 for PhysFormer and 15.37 for PBV. We got 3.33, 6.52 (RLAP weights) and 15.13 on our eight recordings.</p>
+<h2 id="datasets">Datasets</h2>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>People</th>
+<th>What is in it</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/datasets/kyegorov/mcd_rppg">MCD-rPPG</a></td>
+<td>600</td>
+<td>Rest and after exercise, three cameras, ECG, PPG, blood pressure</td>
+<td>Open, CC BY 4.0</td>
+</tr>
+<tr>
+<td><a href="https://sites.google.com/view/ybenezeth/ubfcrppg">UBFC-rPPG</a></td>
+<td>42 videos</td>
+<td>Seated, webcam, a maths game</td>
+<td>Open download, no licence stated</td>
+</tr>
+<tr>
+<td><a href="https://sites.google.com/view/ybenezeth/ubfc-phys">UBFC-Phys</a></td>
+<td>56</td>
+<td>Rest, speech, arithmetic under stress</td>
+<td>Open download, no licence stated</td>
+</tr>
+<tr>
+<td><a href="https://github.com/danmcduff/scampsdataset">SCAMPS</a></td>
+<td>2,800 synthetic videos</td>
+<td>Rendered faces</td>
+<td>Non-commercial research</td>
+</tr>
+<tr>
+<td><a href="https://github.com/McJackTang/MMPD_rPPG_dataset">MMPD</a></td>
+<td>33</td>
+<td>Phone video, four kinds of light, movement, skin types 3 to 6</td>
+<td>Signed agreement, no commercial use</td>
+</tr>
+<tr>
+<td><a href="https://github.com/PhysiologicAILab/iBVP-Dataset">iBVP</a></td>
+<td>32</td>
+<td>Colour and thermal video</td>
+<td>Signed agreement, academic use</td>
+</tr>
+<tr>
+<td><a href="https://vipl.ict.ac.cn/resources/databases/201811/t20181129_32716.html">VIPL-HR</a></td>
+<td>107</td>
+<td>Nine conditions, webcam and phone</td>
+<td>Signed agreement, research</td>
+</tr>
+<tr>
+<td><a href="https://www.cs.binghamton.edu/~lijun/Research/3DFE/3DFE_Analysis.html">BP4D+</a></td>
+<td>140</td>
+<td>Emotion tasks, blood pressure, breathing</td>
+<td>Signed agreement</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2305.04161">RLAP</a></td>
+<td>58</td>
+<td>Relaxation, games, remote study</td>
+<td>Licence not found</td>
+</tr>
+<tr>
+<td><a href="https://zenodo.org/records/4081054">COHFACE</a></td>
+<td>40</td>
+<td>One-minute webcam clips</td>
+<td>On request</td>
+</tr>
+</tbody>
+</table></div>
+<p>MCD-rPPG is the only one where we found a standard open licence, which is why our tests use it.</p>
+<h2 id="what-published-studies-say-about-cameras">What published studies say about cameras</h2>
+<ul>
+<li><strong>Still and seated works, movement does not.</strong> On <a href="https://arxiv.org/abs/2302.03840">MMPD</a> the error of one network rose from 5.3 bpm sitting still to 24.9 walking.</li>
+<li><strong>High pulse is harder than dim light.</strong> In the <a href="https://doi.org/10.1038/s41746-025-02192-y">CHILL study</a> of 45 people, five of eight methods got significantly worse at high heart rates. Darkness mattered less.</li>
+<li><strong>Dark skin is under-tested and often measured worse.</strong> In a <a href="https://arxiv.org/abs/2404.05003">test on 100 people</a>, PhysNet had an error of 1.6 bpm on skin type 2 and 14.7 on type 6, with only nine people in the last group. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8175478">study of 140 people</a> in India and Sierra Leone found no significant difference between groups.</li>
+<li><strong>Heart-rate variability is rough.</strong> The best method in one <a href="https://doi.org/10.3390/bioengineering10070851">comparison</a> was off by 10.5 ms on RMSSD. On about 90 people, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10568358">another study</a> found 22.5 ms.</li>
+<li><strong>Blood pressure is not ready to replace a cuff.</strong> In a <a href="https://doi.org/10.1136/bmjopen-2026-119311">2026 field study in Nigeria</a>, an app missed the systolic pressure by 15.4 mmHg on average and detected 4% of people with high systolic pressure.</li>
+<li><strong>Oxygen needs more than an ordinary face video.</strong> With a <a href="https://doi.org/10.1038/s41746-022-00665-y">finger on the camera</a> and oxygen lowered to 70%, the error was 5 points.</li>
+<li><strong>A finger beats a face after exercise.</strong> In a <a href="https://doi.org/10.2196/mhealth.7275">study of 40 adults</a> both were off by about 1 bpm (RMSE) at rest. After hard exercise it was 2.0 for the finger and 3.8 for the face. Two of the authors worked for the app maker.</li>
+</ul>
+<p>For several of these studies we read the abstract, not the full paper. "Within 5 bpm" follows the rule for ECG monitors in ANSI/AAMI EC13, 10% or 5 bpm, whichever is greater, as quoted by <a href="https://doi.org/10.2196/10108">Sartor et al.</a>. It is a common yardstick, not a certificate.</p>
+<h2 id="what-we-tried-to-learn-from-commercial-apps">What we tried to learn from commercial apps</h2>
+<p>We studied only public material: open repositories, documentation, licences, app-store pages and press. We did not decompile apps or bypass any protection.</p>
+<p>The services that explain their method all read small changes in skin colour with each heartbeat, as the open models do. Several publish good accuracy figures, collected in <a href="../alternatives/">ALTERNATIVES.md</a>. We found no test that puts a paid service and the open models on the same videos, so nobody can say from public data which is better.</p>
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>Does FactorizePhys beat ME-rPPG on more people? With eight, the two are tied.</li>
+<li>Would ME-chunk, run once after the scan, improve the final number? It needs a whole block of frames, so it cannot drive the live reading.</li>
+<li>Which preprocessing brings the weaker rPPG-Toolbox weights back to their published accuracy?</li>
+<li>How does each model behave across skin tones, phones and dim light? This data cannot answer that.</li>
+</ul>
+<p>If you can answer one of these, please open an issue with your numbers.</p>
+<p><a class="btn btn--sm doc__cta" href="../#measure">Measure your pulse</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение 45 моделей rPPG (пульс по видео) на одних записях</title>
+<meta name="description" content="ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tamyr">
+<meta property="og:title" content="Сравнение 45 моделей rPPG (пульс по видео) на одних записях">
+<meta property="og:description" content="ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../styles.css">
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Сравнение 45 моделей rPPG (пульс по видео) на одних записях", "description": "ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.", "inLanguage": "ru", "dateModified": "2026-12-21", "isAccessibleForFree": true, "author": {"@type": "Organization", "name": "Tamyr"}}</script>
+</head>
+<body class="app">
+<header class="top"><a class="brand" href="../../"><img class="brand__mark" src="../../assets/icon.svg" alt="" width="28" height="28">Tamyr</a><nav class="nav" aria-label="Страницы"><a class="nav__i" href="../../ru/alternatives/">Сервисы</a><a class="nav__i" aria-current="page" href="../../ru/benchmark/">Модели</a><a class="nav__i" href="../../ru/accuracy/">Точность</a></nav><div class="top__end"><a class="chip" hreflang="en" lang="en" href="../../benchmark/">English</a></div></header>
+<main class="doc">
+<h1 id="_1">Какая модель пульса по камере лучше?</h1>
+<p>Мы запустили 45 опубликованных моделей и классических методов на одних и тех же видео, с одинаковой вырезкой лица и одинаковым расчётом пульса. Здесь все результаты, включая неудачные запуски и сравнения, где наш метод проигрывает.</p>
+<p>Точность готового приложения описана в <a href="../../ru/accuracy/">ACCURACY.ru.md</a>, платные сервисы и цены в <a href="../../ru/alternatives/">ALTERNATIVES.ru.md</a>, команды для повтора в <a href="../../research/README.md">research/README.md</a> (англ.).</p>
+<h2 id="_2">Коротко</h2>
+<ul>
+<li><strong>Берите ME-rPPG.</strong> У весов <code>ME-chunk.rlap</code> наименьшая ошибка среди опубликованных моделей (1,65 уд/мин). Код и веса под лицензией MIT, а потоковая версия (<code>ME-flow.rlap</code>, 3,03 уд/мин) весит 2,5 МБ и работает в браузере.</li>
+<li><strong>FactorizePhys почти так же точна</strong> (1,70 уд/мин) и на нашем процессоре примерно в 9 раз быстрее. Её лицензия Responsible AI ограничивает применение.</li>
+<li><strong>Без нейросети берите POS.</strong> Ошибка 3,33 уд/мин, меньше, чем у большинства сетей, а вычислений почти нет.</li>
+<li><strong>Обучающие данные важнее архитектуры.</strong> Одна и та же PhysNet даёт 3,41 уд/мин после обучения на RLAP и 13,31 после PURE. У ME-flow 3,03 и 9,86, у PhysFormer 6,52 и 24,74.</li>
+<li><strong>Умение промолчать полезнее, чем модель получше.</strong> Если отвечать каждую секунду, наш комбинированный метод не самый точный. Он самый точный на тех секундах, которые решает показать.</li>
+</ul>
+<h2 id="_3">Все модели</h2>
+<p>Восемь записей, по одной на человека, примерно по 60 секунд. Каждая модель даёт пульс для каждого 10-секундного окна с шагом в секунду. Чем меньше ошибка, тем лучше.</p>
+<ul>
+<li><strong>Ошибка окна</strong>: средняя абсолютная ошибка по 10-секундным окнам, уд/мин.</li>
+<li><strong>В пределах 5</strong>: доля окон с ошибкой не больше 5 уд/мин.</li>
+<li><strong>Ошибка записи</strong>: ошибка одной оценки по всей записи, уд/мин. На восьми записях этот столбец сильно шумит.</li>
+<li><strong>Нагрузка</strong>: секунды вычислений на секунду видео на процессоре ноутбука (Intel i5-1155G7). Больше 1 значит медленнее реального времени.</li>
+</ul>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Модель</th>
+<th>Источник</th>
+<th>Ошибка окна</th>
+<th>В пределах 5, %</th>
+<th>Ошибка записи</th>
+<th>Нагрузка</th>
+<th>Лицензия весов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ME-chunk.rlap</td>
+<td>open-rppg</td>
+<td>1,65</td>
+<td>96,5</td>
+<td>0,75</td>
+<td>0,44</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PURE_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>1,70</td>
+<td>95,9</td>
+<td>1,08</td>
+<td>0,05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>3</td>
+<td>iBVP_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>2,10</td>
+<td>93,9</td>
+<td>1,12</td>
+<td>0,06</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ME-flow.rlap</td>
+<td>open-rppg</td>
+<td>3,03</td>
+<td>90,5</td>
+<td>0,83</td>
+<td>0,46</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>5</td>
+<td>POS</td>
+<td>classical</td>
+<td>3,33</td>
+<td>89,5</td>
+<td>1,15</td>
+<td>&lt;0,01</td>
+<td>не нужна</td>
+</tr>
+<tr>
+<td>6</td>
+<td>PhysNet.rlap</td>
+<td>open-rppg</td>
+<td>3,41</td>
+<td>92,8</td>
+<td>0,48</td>
+<td>0,10</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>7</td>
+<td>UBFC-rPPG_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>3,60</td>
+<td>89,5</td>
+<td>1,15</td>
+<td>0,05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>8</td>
+<td>LGI</td>
+<td>classical</td>
+<td>6,10</td>
+<td>80,2</td>
+<td>0,45</td>
+<td>&lt;0,01</td>
+<td>не нужна</td>
+</tr>
+<tr>
+<td>9</td>
+<td>PhysFormer.rlap</td>
+<td>open-rppg</td>
+<td>6,52</td>
+<td>88,2</td>
+<td>0,25</td>
+<td>1,09</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CHROM</td>
+<td>classical</td>
+<td>6,61</td>
+<td>76,2</td>
+<td>0,45</td>
+<td>&lt;0,01</td>
+<td>не нужна</td>
+</tr>
+<tr>
+<td>11</td>
+<td>GREEN</td>
+<td>classical</td>
+<td>9,21</td>
+<td>72,2</td>
+<td>8,97</td>
+<td>&lt;0,01</td>
+<td>не нужна</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ME-flow.pure</td>
+<td>open-rppg</td>
+<td>9,86</td>
+<td>77,8</td>
+<td>0,12</td>
+<td>0,77</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>13</td>
+<td>EfficientPhys.rlap</td>
+<td>open-rppg</td>
+<td>10,01</td>
+<td>49,8</td>
+<td>6,75</td>
+<td>0,34</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ME-chunk.pure</td>
+<td>open-rppg</td>
+<td>11,06</td>
+<td>78,0</td>
+<td>0,15</td>
+<td>0,63</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>15</td>
+<td>EfficientPhys.pure</td>
+<td>open-rppg</td>
+<td>11,30</td>
+<td>33,5</td>
+<td>9,47</td>
+<td>0,32</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>16</td>
+<td>BP4D_PseudoLabel_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12,17</td>
+<td>63,9</td>
+<td>9,37</td>
+<td>0,12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>17</td>
+<td>SCAMPS_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12,70</td>
+<td>43,1</td>
+<td>11,90</td>
+<td>0,22</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>18</td>
+<td>PURE_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>12,78</td>
+<td>58,8</td>
+<td>7,35</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>19</td>
+<td>BP4D_PseudoLabel_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>13,01</td>
+<td>58,6</td>
+<td>10,70</td>
+<td>0,12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>20</td>
+<td>PhysNet.pure</td>
+<td>open-rppg</td>
+<td>13,31</td>
+<td>53,0</td>
+<td>18,62</td>
+<td>0,05</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>21</td>
+<td>UBFC-rPPG_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>14,96</td>
+<td>38,7</td>
+<td>15,45</td>
+<td>0,12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>22</td>
+<td>PBV</td>
+<td>classical</td>
+<td>15,13</td>
+<td>56,0</td>
+<td>11,20</td>
+<td>&lt;0,01</td>
+<td>не нужна</td>
+</tr>
+<tr>
+<td>23</td>
+<td>iBVP_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>16,10</td>
+<td>57,5</td>
+<td>14,97</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>24</td>
+<td>RhythmMamba.rlap (6 из 8 записей)</td>
+<td>open-rppg</td>
+<td>17,09</td>
+<td>52,3</td>
+<td>18,97</td>
+<td>0,55</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>25</td>
+<td>BP4D_PseudoLabel_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>18,18</td>
+<td>23,3</td>
+<td>21,47</td>
+<td>0,20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>26</td>
+<td>SCAMPS_FactorizePhys_FSAM_Res</td>
+<td>rPPG-Toolbox</td>
+<td>18,47</td>
+<td>54,7</td>
+<td>10,62</td>
+<td>0,05</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>27</td>
+<td>RhythmMamba.pure</td>
+<td>open-rppg</td>
+<td>18,80</td>
+<td>40,2</td>
+<td>22,47</td>
+<td>0,46</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>28</td>
+<td>UBFC-rPPG_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>18,81</td>
+<td>15,1</td>
+<td>22,73</td>
+<td>0,37</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>29</td>
+<td>MA-UBFC_efficientphys</td>
+<td>rPPG-Toolbox</td>
+<td>21,47</td>
+<td>44,5</td>
+<td>15,85</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>30</td>
+<td>UBFC-rPPG_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>22,09</td>
+<td>13,8</td>
+<td>26,88</td>
+<td>0,20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>31</td>
+<td>MA-UBFC_tscan</td>
+<td>rPPG-Toolbox</td>
+<td>22,51</td>
+<td>3,3</td>
+<td>22,70</td>
+<td>0,20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>32</td>
+<td>UBFC-rPPG_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>23,14</td>
+<td>13,8</td>
+<td>22,50</td>
+<td>0,21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>33</td>
+<td>MA-UBFC_physnet</td>
+<td>rPPG-Toolbox</td>
+<td>23,67</td>
+<td>2,0</td>
+<td>24,08</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>34</td>
+<td>PURE_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>24,08</td>
+<td>2,6</td>
+<td>23,75</td>
+<td>0,21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>35</td>
+<td>PURE_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24,08</td>
+<td>2,3</td>
+<td>25,10</td>
+<td>0,20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>36</td>
+<td>UBFC-rPPG_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>24,13</td>
+<td>0,3</td>
+<td>24,08</td>
+<td>0,12</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>37</td>
+<td>PURE_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>24,16</td>
+<td>0,3</td>
+<td>24,08</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>38</td>
+<td>SCAMPS_EfficientPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24,41</td>
+<td>11,6</td>
+<td>23,82</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>39</td>
+<td>MA-UBFC_deepphys</td>
+<td>rPPG-Toolbox</td>
+<td>24,48</td>
+<td>3,1</td>
+<td>25,10</td>
+<td>0,20</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>40</td>
+<td>BP4D_PseudoLabel_DeepPhys</td>
+<td>rPPG-Toolbox</td>
+<td>24,57</td>
+<td>3,3</td>
+<td>24,93</td>
+<td>0,21</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>41</td>
+<td>PhysFormer.pure</td>
+<td>open-rppg</td>
+<td>24,74</td>
+<td>41,8</td>
+<td>28,95</td>
+<td>0,98</td>
+<td>см. статью</td>
+</tr>
+<tr>
+<td>42</td>
+<td>SCAMPS_TSCAN</td>
+<td>rPPG-Toolbox</td>
+<td>27,96</td>
+<td>6,1</td>
+<td>33,33</td>
+<td>0,19</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>43</td>
+<td>PURE_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>34,08</td>
+<td>10,0</td>
+<td>39,08</td>
+<td>0,32</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>44</td>
+<td>SCAMPS_PhysFormer_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>50,92</td>
+<td>0,3</td>
+<td>47,62</td>
+<td>0,35</td>
+<td>RAIL</td>
+</tr>
+<tr>
+<td>45</td>
+<td>SCAMPS_PhysNet_DiffNormalized</td>
+<td>rPPG-Toolbox</td>
+<td>56,01</td>
+<td>0,0</td>
+<td>63,42</td>
+<td>0,11</td>
+<td>RAIL</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>rlap</code>, <code>pure</code>, <code>UBFC-rPPG</code>, <code>iBVP</code>, <code>SCAMPS</code>, <code>BP4D</code> и <code>MA-UBFC</code> обозначают набор данных, на котором обучены веса. «См. статью» значит, что open-rppg распространяет веса на условиях авторов статей, проверьте их перед использованием. RAIL означает Responsible AI Source Code License.</p>
+<h3 id="_4">Как читать таблицу</h3>
+<ul>
+<li><strong>Восемь человек это мало.</strong> Разница в несколько десятых между соседями ничего не значит. Разница между 2 и 20 значит.</li>
+<li><strong>Низ таблицы не приговор моделям.</strong> Многие веса rPPG-Toolbox дали 20 уд/мин и хуже, хотя постоянный ответ «средний пульс» дал бы около 7. Все модели получали одну и ту же вырезку лица, а обучались они с другим детектором и другой вырезкой. Скорее всего, причина в этом, но мы её не подтвердили.</li>
+<li><strong>Один набор данных.</strong> Все записи из MCD-rPPG, сняты в похожих комнатах одной веб-камерой. С другими камерами и светом порядок может измениться.</li>
+</ul>
+<h3 id="_5">Что не запустилось</h3>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Веса</th>
+<th>Что произошло</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PURE_RhythmFormer, UBFC-rPPG_RhythmFormer</td>
+<td>Наш загрузчик подал вход неподходящей формы</td>
+</tr>
+<tr>
+<td>PURE_iBVPNet</td>
+<td>То же, не совпала длина выхода</td>
+</tr>
+<tr>
+<td>PURE_PhysMamba, UBFC-rPPG_PhysMamba</td>
+<td>Пропущены: нужна библиотека <code>mamba_ssm</code> и CUDA, а мы считали на процессоре</td>
+</tr>
+<tr>
+<td>open-rppg PhysMamba, rlap и pure</td>
+<td>Запустились, но не дали результата на процессоре, причину не нашли</td>
+</tr>
+<tr>
+<td>BP4D_BigSmall, 3 части</td>
+<td>Нужен другой двухпоточный вход, мы его не делали</td>
+</tr>
+<tr>
+<td>open-rppg TSCAN, rlap и pure</td>
+<td>Не вернули пригодный сигнал</td>
+</tr>
+<tr>
+<td>open-rppg FacePhys</td>
+<td>Не запускали: лицензия разрешает только научное применение</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tamyr">Место Tamyr</h2>
+<p>Tamyr объединяет сеть ME-flow и метод POS на шести участках лица. Каждую секунду он сравнивает семь сигналов, взвешивает их по чистоте спектра и не показывает число, если результат неясен.</p>
+<p>Восемь записей выше входят в набор, на котором мы настраивали Tamyr. Поэтому наши 1,05 уд/мин на них <strong>нечестно</strong> сравнивать с остальными, и в таблице их нет. Честное сравнение проводится на людях, которых движок не видел.</p>
+<p>Шесть новых людей, ответ обязателен каждую секунду (десять настроечных записей даны для контраста):</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Настройка, 10 человек</th>
+<th>Новые, 6 человек</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Наш трекер и только нейросеть</td>
+<td>1,30</td>
+<td><strong>1,71</strong></td>
+</tr>
+<tr>
+<td>Tamyr, всё вместе</td>
+<td><strong>1,02</strong></td>
+<td>3,39</td>
+</tr>
+<tr>
+<td>ME-chunk.rlap в open-rppg</td>
+<td>1,76</td>
+<td>3,82</td>
+</tr>
+<tr>
+<td>ME-flow.rlap в open-rppg</td>
+<td>3,14</td>
+<td>7,85</td>
+</tr>
+</tbody>
+</table></div>
+<p>Наш трекинг и вырезка лица заметно улучшают ту же самую сеть. Объединение с цветовыми сигналами на этих шести людях не помогло, если считать каждую секунду. Шести человек мало, чтобы закрыть вопрос.</p>
+<p>Все 20 новых людей, только наш конвейер:</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Вариант</th>
+<th>Ошибка, каждая секунда</th>
+<th>Ошибка, показанные секунды</th>
+<th>Показано секунд</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Всё вместе (в приложении)</td>
+<td>2,50</td>
+<td><strong>0,67</strong></td>
+<td>68%</td>
+</tr>
+<tr>
+<td>Только нейросеть</td>
+<td><strong>2,16</strong></td>
+<td>0,90</td>
+<td>82%</td>
+</tr>
+<tr>
+<td>Только цветовые сигналы</td>
+<td>4,99</td>
+<td>0,78</td>
+<td>37%</td>
+</tr>
+</tbody>
+</table></div>
+<p>При одинаковой строгости, когда от каждого варианта оставлены самые уверенные 68% секунд, у комбинации ошибка 0,67 уд/мин, у одной сети 0,79. Выигрыш небольшой, но ради него комбинация и осталась: совпадение независимых сигналов подсказывает, каким секундам верить.</p>
+<h2 id="_6">Модели и что пишут их авторы</h2>
+<p>Опубликованные ошибки в уд/мин. «PURE → UBFC-rPPG» значит, что модель обучена на первом наборе и проверена на втором. Цифры взяты из <a href="https://arxiv.org/abs/2210.00716">статьи rPPG-Toolbox</a>, отмеченные * из статей авторов модели. Классические методы не обучают, поэтому у них просто результат на проверочном наборе.</p>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Модель</th>
+<th>Год</th>
+<th>Идея</th>
+<th>Параметров</th>
+<th>Ошибка, PURE → UBFC-rPPG</th>
+<th>Ошибка, UBFC-rPPG → PURE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doi.org/10.1364/oe.16.021434">GREEN</a></td>
+<td>2008</td>
+<td>Только зелёный канал</td>
+<td>0</td>
+<td>19,73</td>
+<td>10,09</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/tbme.2013.2266196">CHROM</a></td>
+<td>2013</td>
+<td>Разности цветов, гасящие движение</td>
+<td>0</td>
+<td>4,06</td>
+<td>5,77</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1088/0967-3334/35/9/1913">PBV</a></td>
+<td>2014</td>
+<td>Известное направление изменения цвета при пульсе</td>
+<td>0</td>
+<td>15,90</td>
+<td>3,92</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/tbme.2016.2609282">POS</a></td>
+<td>2016</td>
+<td>Проекция поперёк тона кожи</td>
+<td>0</td>
+<td>4,08</td>
+<td>3,67</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1805.07888">DeepPhys</a></td>
+<td>2018</td>
+<td>Разности кадров и внимание</td>
+<td>0,53 млн</td>
+<td>1,21</td>
+<td>5,54</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1905.02419">PhysNet</a></td>
+<td>2019</td>
+<td>Трёхмерная свёртка из видео в волну пульса</td>
+<td>0,77 млн</td>
+<td>0,98</td>
+<td>8,06</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2006.03790">TS-CAN</a></td>
+<td>2020</td>
+<td>Лёгкая 2D-сеть со сдвигом признаков во времени</td>
+<td>0,53 млн</td>
+<td>1,30</td>
+<td>3,69</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2111.12082">PhysFormer</a></td>
+<td>2022</td>
+<td>Видеотрансформер</td>
+<td>7,38 млн</td>
+<td>1,44</td>
+<td>12,92</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2110.04447">EfficientPhys</a></td>
+<td>2023</td>
+<td>Сырые кадры без подготовки</td>
+<td>2,16 млн</td>
+<td>2,07</td>
+<td>5,47</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2411.01542">FactorizePhys</a></td>
+<td>2024</td>
+<td>Внимание через разложение матриц</td>
+<td>0,05 млн</td>
+<td>1,04*</td>
+<td>0,48*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2409.12031">PhysMamba</a></td>
+<td>2024</td>
+<td>Блоки пространства состояний на двух скоростях</td>
+<td>0,56 млн</td>
+<td>0,97*</td>
+<td>1,20*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2404.06483">RhythmMamba</a></td>
+<td>2025</td>
+<td>Пространство состояний и частотные слои</td>
+<td>1,07 млн</td>
+<td>0,95*</td>
+<td>1,98*</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2504.01774">ME-rPPG</a></td>
+<td>2025</td>
+<td>Потоковая, хранит небольшое состояние</td>
+<td>0,58 млн</td>
+<td>0,53*</td>
+<td>не нашли</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2512.06275">FacePhys</a></td>
+<td>2025</td>
+<td>Развитие ME-rPPG с моделью осциллятора</td>
+<td>0,72 млн</td>
+<td>0,48*</td>
+<td>не нашли</td>
+</tr>
+</tbody>
+</table></div>
+<p>Опубликованные цифры намного лучше наших. Перед выбором модели стоит знать три причины:</p>
+<ul>
+<li><strong>Обычные проверочные наборы лёгкие.</strong> ME-rPPG сообщает 0,25 уд/мин на PURE и 5,38 на MMPD, где видео сняты телефоном, люди двигаются и тон кожи разный. У потоковой версии, которую использует Tamyr, 0,38 и 6,94.</li>
+<li><strong>Один запуск может быть удачным.</strong> Ошибка 0,48 у FactorizePhys получена в лучшем из десяти обучений. В <a href="https://arxiv.org/abs/2411.01542">той же статье</a> среднее 1,80, а худший запуск 4,31.</li>
+<li><strong>Многое решает подготовка кадров.</strong> В статье Toolbox у PhysNet ошибка 0,98 на разностях кадров и 11,17 на сырых кадрах.</li>
+</ul>
+<p>На MCD-rPPG, нашем наборе, <a href="https://github.com/ksyegorov/mcd_rppg">его авторы</a> сообщают 3,80 для POS, 4,08 для PhysFormer и 15,37 для PBV. У нас на восьми записях получилось 3,33, 6,52 (веса RLAP) и 15,13.</p>
+<h2 id="_7">Наборы данных</h2>
+<div class="doc__table"><table>
+<thead>
+<tr>
+<th>Набор</th>
+<th>Людей</th>
+<th>Что внутри</th>
+<th>Доступ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/datasets/kyegorov/mcd_rppg">MCD-rPPG</a></td>
+<td>600</td>
+<td>Покой и после нагрузки, три камеры, ЭКГ, ФПГ, давление</td>
+<td>Открытый, CC BY 4.0</td>
+</tr>
+<tr>
+<td><a href="https://sites.google.com/view/ybenezeth/ubfcrppg">UBFC-rPPG</a></td>
+<td>42 видео</td>
+<td>Сидя, веб-камера, игра со счётом</td>
+<td>Свободная загрузка, лицензия не указана</td>
+</tr>
+<tr>
+<td><a href="https://sites.google.com/view/ybenezeth/ubfc-phys">UBFC-Phys</a></td>
+<td>56</td>
+<td>Покой, речь, счёт под стрессом</td>
+<td>Свободная загрузка, лицензия не указана</td>
+</tr>
+<tr>
+<td><a href="https://github.com/danmcduff/scampsdataset">SCAMPS</a></td>
+<td>2 800 синтетических видео</td>
+<td>Нарисованные лица</td>
+<td>Некоммерческие исследования</td>
+</tr>
+<tr>
+<td><a href="https://github.com/McJackTang/MMPD_rPPG_dataset">MMPD</a></td>
+<td>33</td>
+<td>Видео с телефона, четыре вида света, движение, тип кожи 3–6</td>
+<td>Подписанное соглашение, без коммерции</td>
+</tr>
+<tr>
+<td><a href="https://github.com/PhysiologicAILab/iBVP-Dataset">iBVP</a></td>
+<td>32</td>
+<td>Цветное и тепловое видео</td>
+<td>Подписанное соглашение, для науки</td>
+</tr>
+<tr>
+<td><a href="https://vipl.ict.ac.cn/resources/databases/201811/t20181129_32716.html">VIPL-HR</a></td>
+<td>107</td>
+<td>Девять условий, веб-камера и телефон</td>
+<td>Подписанное соглашение, исследования</td>
+</tr>
+<tr>
+<td><a href="https://www.cs.binghamton.edu/~lijun/Research/3DFE/3DFE_Analysis.html">BP4D+</a></td>
+<td>140</td>
+<td>Задания на эмоции, давление, дыхание</td>
+<td>Подписанное соглашение</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2305.04161">RLAP</a></td>
+<td>58</td>
+<td>Отдых, игры, дистанционная учёба</td>
+<td>Лицензию не нашли</td>
+</tr>
+<tr>
+<td><a href="https://zenodo.org/records/4081054">COHFACE</a></td>
+<td>40</td>
+<td>Минутные ролики с веб-камеры</td>
+<td>По запросу</td>
+</tr>
+</tbody>
+</table></div>
+<p>Стандартную открытую лицензию мы нашли только у MCD-rPPG, поэтому и проверяем на нём.</p>
+<h2 id="_8">Что говорят опубликованные исследования</h2>
+<ul>
+<li><strong>Сидя и неподвижно работает, в движении нет.</strong> На <a href="https://arxiv.org/abs/2302.03840">MMPD</a> ошибка одной из сетей выросла с 5,3 уд/мин в покое до 24,9 при ходьбе.</li>
+<li><strong>Высокий пульс мешает сильнее, чем темнота.</strong> В <a href="https://doi.org/10.1038/s41746-025-02192-y">исследовании CHILL</a> на 45 людях пять методов из восьми заметно ухудшились при высоком пульсе. Слабый свет влиял меньше.</li>
+<li><strong>Тёмную кожу проверяют редко, и ошибка на ней часто больше.</strong> В <a href="https://arxiv.org/abs/2404.05003">тесте на 100 людях</a> PhysNet ошибалась на 1,6 уд/мин при типе кожи 2 и на 14,7 при типе 6, но в последней группе было всего девять человек. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8175478">Исследование на 140 людях</a> в Индии и Сьерра-Леоне значимой разницы между группами не нашло.</li>
+<li><strong>Вариабельность ритма получается грубо.</strong> Лучший метод в одном <a href="https://doi.org/10.3390/bioengineering10070851">сравнении</a> ошибался на 10,5 мс по RMSSD. На ~90 людях <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10568358">другое исследование</a> получило 22,5 мс.</li>
+<li><strong>Давление по камере пока не заменяет манжету.</strong> В <a href="https://doi.org/10.1136/bmjopen-2026-119311">полевом исследовании 2026 года в Нигерии</a> приложение ошибалось в верхнем давлении в среднем на 15,4 мм рт. ст. и распознало 4% людей с высоким верхним давлением.</li>
+<li><strong>Для кислорода обычного видео лица мало.</strong> С <a href="https://doi.org/10.1038/s41746-022-00665-y">пальцем на камере</a> при снижении кислорода до 70% ошибка составила 5 пунктов.</li>
+<li><strong>После нагрузки палец точнее лица.</strong> В <a href="https://doi.org/10.2196/mhealth.7275">исследовании на 40 взрослых</a> в покое оба способа ошибались примерно на 1 уд/мин (RMSE). После тяжёлой нагрузки палец на 2,0, лицо на 3,8. Двое авторов работали в компании-разработчике приложения.</li>
+</ul>
+<p>По части этих работ мы читали аннотацию, а не полный текст. «В пределах 5 уд/мин» следует правилу для мониторов ЭКГ из ANSI/AAMI EC13: 10% или 5 уд/мин, что больше, в пересказе <a href="https://doi.org/10.2196/10108">Sartor и др.</a> Это распространённая мерка, а не сертификат.</p>
+<h2 id="_9">Что можно узнать о коммерческих приложениях</h2>
+<p>Мы изучали только открытые материалы: репозитории, документацию, лицензии, страницы в магазинах приложений и прессу. Программы не декомпилировали и защиту не обходили.</p>
+<p>Сервисы, которые объясняют свой метод, читают небольшие изменения цвета кожи с каждым ударом сердца, как и открытые модели. Некоторые публикуют хорошую точность, цифры собраны в <a href="../../ru/alternatives/">ALTERNATIVES.ru.md</a>. Мы не нашли теста, где платный сервис и открытые модели работали бы на одних видео, поэтому по открытым данным нельзя сказать, что лучше.</p>
+<h2 id="_10">Открытые вопросы</h2>
+<ul>
+<li>Обгонит ли FactorizePhys модель ME-rPPG на большем числе людей? На восьми у них ничья.</li>
+<li>Улучшит ли итоговое число ME-chunk, запущенная один раз после замера? Ей нужен целый блок кадров, поэтому живые цифры она вести не может.</li>
+<li>Какая подготовка кадров вернёт слабым весам rPPG-Toolbox опубликованную точность?</li>
+<li>Как модели ведут себя на разных тонах кожи, телефонах и при тусклом свете? Эти данные ответить не могут.</li>
+</ul>
+<p>Если у вас есть ответ, откройте Issue со своими цифрами.</p>
+<p><a class="btn btn--sm doc__cta" href="../../#measure">Измерить пульс</a></p>
+</main>
+</body>
+</html>

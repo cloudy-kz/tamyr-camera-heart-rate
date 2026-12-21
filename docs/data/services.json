@@ -1,0 +1,709 @@
+{
+ "checked": "2026-12-21",
+ "note": "Accuracy figures are the ones each company or its regulator filing publishes. People, cameras and conditions differ, so they do not rank the services. mae is the mean absolute error of pulse in bpm; rmse is a different, usually larger, measure.",
+ "services": [
+  {
+   "id": "tamyr",
+   "name": "Tamyr",
+   "url": "",
+   "open": true,
+   "app": true,
+   "where": {
+    "en": "On the device",
+    "ru": "На устройстве",
+    "kk": "Құрылғыда"
+   },
+   "price": {
+    "en": "Free",
+    "ru": "Бесплатно"
+   },
+   "short": {
+    "en": "0",
+    "ru": "0",
+    "kk": "0"
+   },
+   "form": {
+    "en": "Web app, open source (MIT)",
+    "ru": "Веб-апп, открытый код (MIT)"
+   },
+   "metrics": {
+    "en": "Pulse",
+    "ru": "Пульс",
+    "kk": "Пульс"
+   },
+   "error": "1.1",
+   "people": "20",
+   "accuracy": {
+    "en": "MAE 1.1 bpm, 20 people, 30 s scan, our own test on open data",
+    "ru": "MAE 1,1 уд/мин, 20 человек, замер 30 с, наш тест на открытых данных"
+   },
+   "regulator": {
+    "en": "None",
+    "ru": "Нет"
+   },
+   "notes": {
+    "en": "Two of 40 scans gave no number because the signal was weak.",
+    "ru": "2 из 40 замеров не дали числа из-за слабого сигнала."
+   },
+   "sources": [
+    [
+     "Accuracy",
+     "docs/ACCURACY.md"
+    ]
+   ]
+  },
+  {
+   "id": "shen-ai",
+   "name": "Shen.AI",
+   "url": "https://shen.ai",
+   "app": true,
+   "where": {
+    "en": "On the device",
+    "ru": "На устройстве",
+    "kk": "Құрылғыда"
+   },
+   "price": {
+    "en": "€500 a month for 500 scans, €1,000 for 1,000, €1,500 for 2,000. Enterprise from €0.15 a scan. 30-day trial",
+    "ru": "€500 в месяц за 500 замеров, €1 000 за 1 000, €1 500 за 2 000. Enterprise от €0,15 за замер. Пробный период 30 дней"
+   },
+   "short": {
+    "en": "€0.75–1",
+    "ru": "€0,75–1",
+    "kk": "€0,75–1"
+   },
+   "form": {
+    "en": "SDK for iOS, Android, web, Flutter, React Native",
+    "ru": "SDK для iOS, Android, веба, Flutter, React Native"
+   },
+   "metrics": {
+    "en": "Pulse, HRV, breathing, stress; blood pressure from the Standard plan; 30+ in Pro",
+    "ru": "Пульс, HRV, дыхание, стресс; давление с тарифа Standard; 30+ в Pro",
+    "kk": "Пульс, HRV, тыныс алу, стресс, қан қысымы"
+   },
+   "error": "0.14",
+   "people": "35",
+   "accuracy": {
+    "en": "MAE 0.14 bpm over 60 s, 35 people, seated, bright light. Peer-reviewed, supported by the vendor, run on its research app and server rather than the SDK",
+    "ru": "MAE 0,14 уд/мин за 60 с, 35 человек, сидя, яркий свет. Рецензируемая статья при поддержке компании, считали её исследовательским приложением и сервером, а не SDK"
+   },
+   "regulator": {
+    "en": "A separate CE edition is offered; class not found",
+    "ru": "Есть отдельная версия с CE, класс мы не нашли"
+   },
+   "notes": {
+    "en": "The pricing page gives two different figures for extra scans, €0.20 and €0.10.",
+    "ru": "На странице цен указаны две разные цены сверх лимита: €0,20 и €0,10."
+   },
+   "sources": [
+    [
+     "Pricing",
+     "https://shen.ai/pricing"
+    ],
+    [
+     "Docs",
+     "https://developer.shen.ai/"
+    ],
+    [
+     "Study",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12505149/"
+    ]
+   ]
+  },
+  {
+   "id": "binah-ai",
+   "name": "Binah.ai",
+   "url": "https://www.binah.ai",
+   "app": true,
+   "where": {
+    "en": "On the device",
+    "ru": "На устройстве",
+    "kk": "Құрылғыда"
+   },
+   "price": {
+    "en": "On request. In 2022 the press reported about $30 a user a year at 10,000 users",
+    "ru": "По запросу. В 2022 году пресса писала про ~$30 за пользователя в год при 10 000 пользователей"
+   },
+   "short": {
+    "en": "On request",
+    "ru": "По запросу",
+    "kk": "Сұрау бойынша"
+   },
+   "form": {
+    "en": "SDK for iOS, Android and web",
+    "ru": "SDK для iOS, Android и веба"
+   },
+   "metrics": {
+    "en": "Vital signs, stress, “blood tests” and a wellness score, in the vendor's words",
+    "ru": "Жизненные показатели, стресс, «анализы крови» и индекс здоровья, по словам компании",
+    "kk": "Өмірлік көрсеткіштер, стресс, денсаулық индексі"
+   },
+   "error": "0.7",
+   "people": "4246",
+   "accuracy": {
+    "en": "MAE 0.7 bpm, 4,246 people, seated, fixed light. The vendor's own report; recordings with very low signal quality were excluded",
+    "ru": "MAE 0,7 уд/мин, 4 246 человек, сидя, постоянный свет. Отчёт самой компании, записи с очень слабым сигналом исключены"
+   },
+   "regulator": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "Datasheet",
+     "https://www.binah.ai/wp-content/uploads/2026/08/SDK-datasheet_1_03_26.pdf"
+    ],
+    [
+     "Accuracy report",
+     "https://www.binah.ai/wp-content/uploads/2025/09/MED-000051-Pulse-Rate-Accuracy-Report-of-SDK-5.11_Rev1.pdf"
+    ],
+    [
+     "2022 price",
+     "https://medcitynews.com/2022/01/turning-the-smartphone-camera-into-a-blood-pressure-monitor/"
+    ]
+   ]
+  },
+  {
+   "id": "vitallens",
+   "name": "VitalLens (Rouast)",
+   "url": "https://www.rouast.com",
+   "app": true,
+   "where": {
+    "en": "Cloud",
+    "ru": "Облако",
+    "kk": "Бұлтта"
+   },
+   "price": {
+    "en": "Free up to 40 scans a month, $19 up to 400, $199 up to 8,000, prepaid from $39",
+    "ru": "Бесплатно до 40 замеров в месяц, $19 до 400, $199 до 8 000, предоплата от $39"
+   },
+   "short": {
+    "en": "from $0.025",
+    "ru": "от $0,025",
+    "kk": "$0,025 бастап"
+   },
+   "form": {
+    "en": "API with Python, JavaScript, iOS and Android clients; iOS app",
+    "ru": "API с клиентами для Python, JavaScript, iOS и Android; приложение для iOS"
+   },
+   "metrics": {
+    "en": "Pulse, breathing, HRV",
+    "ru": "Пульс, дыхание, HRV",
+    "kk": "Пульс, тыныс алу, HRV"
+   },
+   "error": "1.57",
+   "people": "422",
+   "accuracy": {
+    "en": "MAE 1.57 bpm, 422 people, the vendor's own figure",
+    "ru": "MAE 1,57 уд/мин, 422 человека, данные самой компании"
+   },
+   "regulator": {
+    "en": "None; the vendor says it is not a medical device",
+    "ru": "Нет; компания пишет, что это не медизделие"
+   },
+   "notes": {
+    "en": "Face crops are sent to the cloud. The vendor says video is discarded after processing.",
+    "ru": "Кадры лица уходят в облако. По словам компании, видео удаляется после обработки."
+   },
+   "sources": [
+    [
+     "API and pricing",
+     "https://www.rouast.com/api/"
+    ]
+   ]
+  },
+  {
+   "id": "presage",
+   "name": "Presage SmartSpectra",
+   "url": "https://presagetech.com",
+   "app": true,
+   "where": {
+    "en": "On the device",
+    "ru": "На устройстве",
+    "kk": "Құрылғыда"
+   },
+   "price": {
+    "en": "Free trial, then volume pricing on request",
+    "ru": "Бесплатная проба, дальше цена по объёму, по запросу"
+   },
+   "short": {
+    "en": "On request",
+    "ru": "По запросу",
+    "kk": "Сұрау бойынша"
+   },
+   "form": {
+    "en": "SDK for iOS, Android, C++, Node; API key required",
+    "ru": "SDK для iOS, Android, C++, Node; нужен ключ API"
+   },
+   "metrics": {
+    "en": "Pulse, HRV, breathing, uncalibrated blood-pressure changes",
+    "ru": "Пульс, HRV, дыхание, изменения давления без калибровки",
+    "kk": "Пульс, HRV, тыныс алу"
+   },
+   "error": "",
+   "people": "111",
+   "rmse": "1.77",
+   "accuracy": {
+    "en": "RMSE 1.73 bpm on Android and 1.77 on iPhone, 111 people, FDA filing for the clinical monitor",
+    "ru": "RMSE 1,73 уд/мин на Android и 1,77 на iPhone, 111 человек, документы FDA для клинического монитора"
+   },
+   "regulator": {
+    "en": "FDA K254169, 2026: pulse and breathing on a phone in a fixed mount, in clinics. The general SDK is not cleared",
+    "ru": "FDA K254169, 2026: пульс и дыхание, телефон в фиксированном держателе, в клинике. Обычный SDK допуска не имеет"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "SDK",
+     "https://presagetech.com/smartspectra-sdk/"
+    ],
+    [
+     "FDA",
+     "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254169.pdf"
+    ]
+   ]
+  },
+  {
+   "id": "nuralogix",
+   "name": "NuraLogix (Anura, DeepAffex)",
+   "url": "https://www.nuralogix.ai",
+   "app": true,
+   "where": {
+    "en": "Cloud (DeepAffex)",
+    "ru": "Облако (DeepAffex)",
+    "kk": "Бұлтта"
+   },
+   "price": {
+    "en": "SDK on request. Anura Lite app is free",
+    "ru": "SDK по запросу. Приложение Anura Lite бесплатное"
+   },
+   "short": {
+    "en": "On request",
+    "ru": "По запросу",
+    "kk": "Сұрау бойынша"
+   },
+   "form": {
+    "en": "Apps, cloud API, mobile SDK, a smart mirror",
+    "ru": "Приложения, облачный API, мобильный SDK, «умное зеркало»"
+   },
+   "metrics": {
+    "en": "Pulse, breathing, blood pressure, disease risk scores",
+    "ru": "Пульс, дыхание, давление, оценки риска болезней",
+    "kk": "Пульс, тыныс алу, қан қысымы, қауіп бағалары"
+   },
+   "error": "",
+   "people": "57",
+   "rmse": "2.5",
+   "accuracy": {
+    "en": "RMSD 2.5 bpm, 57 people, FDA filing for the mobile SDK",
+    "ru": "RMSD 2,5 уд/мин, 57 человек, документы FDA для мобильного SDK"
+   },
+   "regulator": {
+    "en": "FDA K253650, 2026: pulse and breathing only",
+    "ru": "FDA K253650, 2026: только пульс и дыхание"
+   },
+   "notes": {
+    "en": "Extracted blood-flow data, not the video itself, goes to the DeepAffex cloud.",
+    "ru": "В облако DeepAffex уходят извлечённые данные о кровотоке, а не само видео."
+   },
+   "sources": [
+    [
+     "DeepAffex guide",
+     "https://docs.deepaffex.ai/guide/about_guide.html"
+    ],
+    [
+     "FDA",
+     "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253650.pdf"
+    ],
+    [
+     "Anura Lite",
+     "https://apps.apple.com/us/app/anura-lite/id1358813934"
+    ]
+   ]
+  },
+  {
+   "id": "faceheart",
+   "name": "FaceHeart",
+   "url": "https://faceheart.com",
+   "app": false,
+   "where": {
+    "en": "Not stated",
+    "ru": "Не указано"
+   },
+   "price": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "short": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "form": {
+    "en": "SDK for Android, iOS, Windows",
+    "ru": "SDK для Android, iOS, Windows"
+   },
+   "metrics": {
+    "en": "Pulse and breathing (cleared); markets blood pressure, SpO₂ and HRV too",
+    "ru": "Пульс и дыхание (с допуском); в рекламе также давление, SpO₂ и HRV"
+   },
+   "error": "",
+   "people": "527",
+   "accuracy": {
+    "en": "93.8% of readings within 3 bpm, 527 people, FDA filing. Its own motion test showed errors of 12 to 42 bpm",
+    "ru": "93,8% показаний в пределах 3 уд/мин, 527 человек, документы FDA. В собственном тесте с движением ошибка была от 12 до 42 уд/мин"
+   },
+   "regulator": {
+    "en": "FDA K223622 (pulse, 2023), K243966 (breathing, 2025), K260395 (both, 2026)",
+    "ru": "FDA K223622 (пульс, 2023), K243966 (дыхание, 2025), K260395 (оба, 2026)"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "FDA, pulse",
+     "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223622.pdf"
+    ],
+    [
+     "K243966",
+     "https://fda.innolitics.com/device/K243966"
+    ],
+    [
+     "K260395",
+     "https://fda.innolitics.com/device/K260395"
+    ]
+   ]
+  },
+  {
+   "id": "panopticai",
+   "name": "PanopticAI",
+   "url": "https://www.panoptic.ai",
+   "app": false,
+   "where": {
+    "en": "Cloud",
+    "ru": "Облако"
+   },
+   "price": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "short": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "form": {
+    "en": "iPhone and iPad app for health professionals",
+    "ru": "Приложение для iPhone и iPad, для медиков"
+   },
+   "metrics": {
+    "en": "Pulse, breathing",
+    "ru": "Пульс, дыхание"
+   },
+   "error": "",
+   "people": "107",
+   "accuracy": {
+    "en": "Mean bias 0.99 bpm on iPhone and 1.16 on iPad, 107 people, FDA filing",
+    "ru": "Среднее смещение 0,99 уд/мин на iPhone и 1,16 на iPad, 107 человек, документы FDA"
+   },
+   "regulator": {
+    "en": "FDA K240890 (pulse, 2024), K260066 (breathing, 2026)",
+    "ru": "FDA K240890 (пульс, 2024), K260066 (дыхание, 2026)"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "K240890",
+     "https://fda.innolitics.com/device/K240890"
+    ],
+    [
+     "K260066",
+     "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260066.pdf"
+    ]
+   ]
+  },
+  {
+   "id": "upvio",
+   "name": "Upvio Vitals AI",
+   "url": "https://upvio.com/vitals-ai",
+   "app": true,
+   "where": {
+    "en": "On the device, results go to the platform",
+    "ru": "На устройстве, результаты уходят на платформу",
+    "kk": "Құрылғыда"
+   },
+   "price": {
+    "en": "From $500 for 500 scans, one month. One free scan",
+    "ru": "От $500 за 500 замеров на месяц. Один замер бесплатно"
+   },
+   "short": {
+    "en": "$1",
+    "ru": "$1",
+    "kk": "$1"
+   },
+   "form": {
+    "en": "Browser scan, embed, API, kiosk",
+    "ru": "Замер в браузере, встраивание, API, киоск"
+   },
+   "metrics": {
+    "en": "20+ markers, blood pressure as an estimate",
+    "ru": "20+ показателей, давление как оценка",
+    "kk": "20+ көрсеткіш"
+   },
+   "error": "",
+   "people": "",
+   "accuracy": {
+    "en": "Vendor says ±1 to 3 bpm; number of people not found",
+    "ru": "Компания пишет ±1–3 уд/мин, число людей не нашли"
+   },
+   "regulator": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "Product and price",
+     "https://upvio.com/vitals-ai"
+    ]
+   ]
+  },
+  {
+   "id": "lifelight",
+   "name": "Lifelight (Xim)",
+   "url": "https://lifelight.ai",
+   "app": false,
+   "where": {
+    "en": "Off the device",
+    "ru": "Не на устройстве"
+   },
+   "price": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "short": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "form": {
+    "en": "iOS and Android app, SDK",
+    "ru": "Приложение для iOS и Android, SDK"
+   },
+   "metrics": {
+    "en": "Blood pressure, pulse",
+    "ru": "Давление, пульс"
+   },
+   "error": "",
+   "people": "8585",
+   "accuracy": {
+    "en": "Pulse mean error 0.3 (SD 4.0) bpm, 8,585 people enrolled; systolic pressure 3.5 (SD 16.8) mmHg. A co-author holds company shares",
+    "ru": "Пульс: средняя ошибка 0,3 (SD 4,0) уд/мин, набрано 8 585 человек; верхнее давление 3,5 (SD 16,8) мм рт. ст. Соавтор владеет акциями компании"
+   },
+   "regulator": {
+    "en": "Vendor states EU MDR CE Class IIa",
+    "ru": "Компания заявляет CE MDR, класс IIa"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "Site",
+     "https://lifelight.ai/"
+    ],
+    [
+     "Study",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9706384"
+    ]
+   ]
+  },
+  {
+   "id": "intelliprove",
+   "name": "IntelliProve",
+   "url": "https://intelliprove.com",
+   "app": false,
+   "where": {
+    "en": "Cloud, EU",
+    "ru": "Облако, ЕС"
+   },
+   "price": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "short": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "form": {
+    "en": "API and app",
+    "ru": "API и приложение"
+   },
+   "metrics": {
+    "en": "Pulse, HRV, breathing",
+    "ru": "Пульс, HRV, дыхание"
+   },
+   "error": "",
+   "people": "",
+   "accuracy": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "regulator": {
+    "en": "The wellbeing product is stated to be non-medical",
+    "ru": "Для велнес-продукта указано немедицинское назначение"
+   },
+   "notes": {
+    "en": "Face crops are streamed encrypted and, per the vendor, never stored.",
+    "ru": "Кадры лица передаются зашифрованными и, по словам компании, не хранятся."
+   },
+   "sources": [
+    [
+     "Privacy",
+     "https://docs.intelliprove.com/privacy-policy"
+    ],
+    [
+     "Regulatory",
+     "https://docs.intelliprove.com/legal-terms-and-regulatory"
+    ]
+   ]
+  },
+  {
+   "id": "circadify",
+   "name": "Circadify",
+   "url": "https://trycircadify.com",
+   "app": false,
+   "where": {
+    "en": "Not confirmed",
+    "ru": "Не подтверждено"
+   },
+   "price": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "short": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "form": {
+    "en": "Web scanner and SDK",
+    "ru": "Веб-сканер и SDK"
+   },
+   "metrics": {
+    "en": "Pulse, HRV, breathing",
+    "ru": "Пульс, HRV, дыхание"
+   },
+   "error": "",
+   "people": "",
+   "accuracy": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "regulator": {
+    "en": "Not found",
+    "ru": "Не нашли"
+   },
+   "notes": {
+    "en": "",
+    "ru": ""
+   },
+   "sources": [
+    [
+     "Site",
+     "https://trycircadify.com/"
+    ]
+   ]
+  },
+  {
+   "id": "saqtau-ai",
+   "name": "Saqtau AI",
+   "url": "https://saqtauai.com",
+   "app": true,
+   "where": {
+    "en": "Not stated",
+    "ru": "Не указано",
+    "kk": "Көрсетілмеген"
+   },
+   "price": {
+    "en": "Not published",
+    "ru": "Не опубликована"
+   },
+   "short": {
+    "en": "Not published",
+    "ru": "Не опубликована",
+    "kk": "Жарияланбаған"
+   },
+   "form": {
+    "en": "iOS app, Android in testing",
+    "ru": "Приложение для iOS, Android тестируется"
+   },
+   "metrics": {
+    "en": "Pulse, HRV; breathing in development",
+    "ru": "Пульс, HRV; дыхание в разработке",
+    "kk": "Пульс, HRV; тыныс алу әзірленуде"
+   },
+   "error": "3.1",
+   "people": "56",
+   "accuracy": {
+    "en": "MAE 3.1 bpm, 73% within 5 bpm, 56 people, from the company's video. The site itself gives no error figures",
+    "ru": "MAE 3,1 уд/мин, 73% в пределах 5 уд/мин, 56 человек, из видео компании. На самом сайте цифр ошибки нет"
+   },
+   "regulator": {
+    "en": "None; the site says it is not for diagnosis",
+    "ru": "Нет; на сайте указано, что приложение не для диагностики"
+   },
+   "notes": {
+    "en": "The privacy policy says face video is not stored. It does not say where the video is processed.",
+    "ru": "В политике сказано, что видео лица не сохраняется. Где оно обрабатывается, не указано."
+   },
+   "sources": [
+    [
+     "Site",
+     "https://saqtauai.com/"
+    ],
+    [
+     "Privacy",
+     "https://saqtauai.com/privacy"
+    ]
+   ]
+  }
+ ],
+ "finger": [
+  {
+   "name": "Instant Heart Rate",
+   "price": {
+    "en": "Free; $9.99 a month or $59.99 a year",
+    "ru": "Бесплатно; $9,99 в месяц или $59,99 в год"
+   },
+   "url": "https://apps.apple.com/us/app/instant-heart-rate-hr-monitor/id409625068"
+  },
+  {
+   "name": "Cardiio",
+   "price": {
+    "en": "Free; $6.99 a week or $39.99 a year",
+    "ru": "Бесплатно; $6,99 в неделю или $39,99 в год"
+   },
+   "url": "https://apps.apple.com/us/app/-/id542891434"
+  },
+  {
+   "name": "Welltory",
+   "price": {
+    "en": "Free; $79.99 to $119.99 a year",
+    "ru": "Бесплатно; $79,99–119,99 в год"
+   },
+   "url": "https://apps.apple.com/us/app/welltory-health-heart-rate/id1074367771"
+  }
+ ]
+}
