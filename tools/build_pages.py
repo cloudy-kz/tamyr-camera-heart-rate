@@ -97,6 +97,7 @@ def head(title, desc, l, path, up, extra=''):
 <meta name="twitter:card" content="summary_large_image">
 {canon}{extra}'''
 built = []
+sprite = re.search(r'<svg class="sprite"[\s\S]*?</svg>', read('index.html'))[0]
 for src, path, l, title, desc in PAGES:
     if not os.path.exists(src): print('no source yet:', src); continue
     up = '../' * path.count('/')
@@ -112,7 +113,11 @@ for src, path, l, title, desc in PAGES:
                      'variableMeasured': ['mean absolute error, bpm', 'share within 5 bpm', 'CPU seconds per second of video'], **({'url': URL + path, 'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': URL + 'docs/data/models.json'}]} if URL else {})})
     nav = [(p[1], {'alternatives': ('Services', 'Сервисы'), 'benchmark': ('Models', 'Модели'), 'accuracy': ('Accuracy', 'Точность')}[p[1].replace('ru/', '').strip('/')][l == 'ru']) for p in PAGES if p[2] == l and os.path.exists(p[0])]
     swap = next(p for p in PAGES if p[2] != l and p[1].replace('ru/', '') == path.replace('ru/', ''))
-    items = ''.join(f'<a class="nav__i"{" aria-current=" + chr(34) + "page" + chr(34) if a == path else ""} href="{up}{a}">{b}</a>' for a, b in nav)
+    icon = lambda n: f'<svg class="ic" aria-hidden="true"><use href="#i-{n}"/></svg>'
+    icons = {'alternatives': 'chart', 'benchmark': 'code', 'accuracy': 'shield'}
+    tabs = [(up + '#measure', 'activity', 'Measure' if l == 'en' else 'Замер', '')] + [(up + a, icons[a.replace('ru/', '').strip('/')], b, ' aria-current="page"' if a == path else '') for a, b in nav]
+    items = ''.join(f'<a class="nav__i" href="{a}"{cur}>{icon(i)}<span>{b}</span></a>' for a, i, b, cur in tabs)
+    label = 'Pages' if l == 'en' else 'Страницы'
     write(path + 'index.html', f'''<!doctype html>
 <html lang="{l}">
 <head>
@@ -122,11 +127,13 @@ for src, path, l, title, desc in PAGES:
 {''.join(ld(d) for d in data)}
 </head>
 <body class="app">
-<header class="top"><a class="brand" href="{up}"><img class="brand__mark" src="{up}assets/icon.svg" alt="" width="28" height="28">Tamyr</a><nav class="nav" aria-label="{'Pages' if l == 'en' else 'Страницы'}">{items}</nav><div class="top__end"><a class="chip" hreflang="{swap[2]}" lang="{swap[2]}" href="{up}{swap[1]}">{'Русский' if l == 'en' else 'English'}</a></div></header>
+{sprite}
+<header class="top"><a class="brand" href="{up}"><img class="brand__mark" src="{up}assets/icon.svg" alt="" width="28" height="28">Tamyr</a><nav class="nav" aria-label="{label}">{items}</nav><div class="top__end"><a class="chip" hreflang="{swap[2]}" href="{up}{swap[1]}" aria-label="{l.upper()}. {'Открыть на русском' if l == 'en' else 'Read in English'}">{icon('globe')}<span>{l.upper()}</span></a></div></header>
 <main class="doc">
 {text}
 <p><a class="btn btn--sm doc__cta" href="{up}#measure">{'Measure your pulse' if l == 'en' else 'Измерить пульс'}</a></p>
 </main>
+<nav class="dock" aria-label="{label}">{items}</nav>
 </body>
 </html>
 ''')
