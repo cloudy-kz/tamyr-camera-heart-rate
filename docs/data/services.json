@@ -637,22 +637,22 @@
     "kk": "Көрсетілмеген"
    },
    "price": {
-    "en": "Not published",
-    "ru": "Не опубликована"
+    "en": "Free app; family access, PDF reports, AI assistant and advanced analytics need Premium, price not found",
+    "ru": "Приложение бесплатное; семейный доступ, PDF, AI-помощник и расширенная аналитика входят в Premium, цену не нашли"
    },
    "short": {
-    "en": "Not published",
-    "ru": "Не опубликована",
-    "kk": "Жарияланбаған"
+    "en": "Free, Premium price not found",
+    "ru": "Бесплатно, цену Premium не нашли",
+    "kk": "Тегін, Premium бағасы табылмады"
    },
    "form": {
-    "en": "iOS app, Android in testing",
-    "ru": "Приложение для iOS, Android тестируется"
+    "en": "iPhone app (iOS 18 or later), Android in testing",
+    "ru": "Приложение для iPhone (iOS 18 и новее), Android тестируется"
    },
    "metrics": {
-    "en": "Pulse, HRV; breathing in development",
-    "ru": "Пульс, HRV; дыхание в разработке",
-    "kk": "Пульс, HRV; тыныс алу әзірленуде"
+    "en": "Pulse, HRV; breathing listed in the App Store, in development on the site",
+    "ru": "Пульс, HRV; дыхание указано в App Store, на сайте оно в разработке",
+    "kk": "Пульс, HRV; тыныс алу App Store-да бар, сайтта әзірленуде"
    },
    "error": "3.1",
    "people": "56",
@@ -665,13 +665,17 @@
     "ru": "Нет; на сайте указано, что приложение не для диагностики"
    },
    "notes": {
-    "en": "The privacy policy says face video is not stored. It does not say where the video is processed.",
-    "ru": "В политике сказано, что видео лица не сохраняется. Где оно обрабатывается, не указано."
+    "en": "The privacy policy says face video is not stored. It does not say where the video is processed. Checked on 23 December 2026.",
+    "ru": "В политике сказано, что видео лица не сохраняется. Где оно обрабатывается, не указано. Данные от 23 декабря 2026 года."
    },
    "sources": [
     [
      "Site",
      "https://saqtauai.com/"
+    ],
+    [
+     "App Store",
+     "https://apps.apple.com/kz/app/saqtau-ai/id6818860451"
     ],
     [
      "Privacy",

@@ -31,7 +31,7 @@ The test videos come from a webcam. Phones have not been tested against a sensor
 | Binah.ai | on request | on the device | 0.7 bpm, 4,246 people | no |
 | VitalLens | free to 40 scans, then from $19 a month | cloud | 1.57 bpm, 422 people | API closed, clients open |
 | Upvio | $500 for 500 scans | on the device | ±1 to 3 bpm | no |
-| Saqtau AI | not published | not stated | 3.1 bpm, 56 people | no |
+| Saqtau AI | free app, Premium price not found | not stated | 3.1 bpm, 56 people | no |
 
 Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse only, because we could not verify the rest. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
 

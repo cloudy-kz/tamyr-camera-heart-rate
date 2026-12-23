@@ -29,7 +29,7 @@ We make one of the free options, Tamyr, so check our reading against the linked 
 | [Lifelight (Xim)](https://lifelight.ai) | Not published | Off the device | Blood pressure, pulse | Pulse mean error 0.3 (SD 4.0) bpm, 8,585 people enrolled; systolic pressure 3.5 (SD 16.8) mmHg. A co-author holds company shares | Vendor states EU MDR CE Class IIa |
 | [IntelliProve](https://intelliprove.com) | Not published | Cloud, EU | Pulse, HRV, breathing | Not found | The wellbeing product is stated to be non-medical |
 | [Circadify](https://trycircadify.com) | Not found | Not confirmed | Pulse, HRV, breathing | Not found | Not found |
-| [Saqtau AI](https://saqtauai.com) | Not published | Not stated | Pulse, HRV; breathing in development | MAE 3.1 bpm, 73% within 5 bpm, 56 people, from the company's video. The site itself gives no error figures | None; the site says it is not for diagnosis |
+| [Saqtau AI](https://saqtauai.com) | Free app; family access, PDF reports, AI assistant and advanced analytics need Premium, price not found | Not stated | Pulse, HRV; breathing listed in the App Store, in development on the site | MAE 3.1 bpm, 73% within 5 bpm, 56 people, from the company's video. The site itself gives no error figures | None; the site says it is not for diagnosis |
 <!-- /table -->
 
 The accuracy figures come from each company or its regulator filing. People, cameras, light and exclusions differ, so a smaller number does not prove a better service. MAE is the average error. RMSE and RMSD weigh large errors more and are usually higher than MAE on the same data.
@@ -163,14 +163,14 @@ The 10,000-user figure for Shen.AI is our arithmetic from its "from €0.75 per 
 
 ### Saqtau AI
 
-- **Form:** iOS app, Android in testing
-- **Price:** Not published
+- **Form:** iPhone app (iOS 18 or later), Android in testing
+- **Price:** Free app; family access, PDF reports, AI assistant and advanced analytics need Premium, price not found
 - **Processing:** Not stated
-- **Measures:** Pulse, HRV; breathing in development
+- **Measures:** Pulse, HRV; breathing listed in the App Store, in development on the site
 - **Accuracy:** MAE 3.1 bpm, 73% within 5 bpm, 56 people, from the company's video. The site itself gives no error figures
 - **Regulator:** None; the site says it is not for diagnosis
-- **Note:** The privacy policy says face video is not stored. It does not say where the video is processed.
-- **Sources:** [Site](https://saqtauai.com/), [Privacy](https://saqtauai.com/privacy)
+- **Note:** The privacy policy says face video is not stored. It does not say where the video is processed. Checked on 23 December 2026.
+- **Sources:** [Site](https://saqtauai.com/), [App Store](https://apps.apple.com/kz/app/saqtau-ai/id6818860451), [Privacy](https://saqtauai.com/privacy)
 <!-- /table -->
 
 ## What FDA clearance covers
@@ -238,7 +238,7 @@ Some companies sell it, and Lifelight states a European Class IIa mark for it. T
 
 ### Is Saqtau AI open source, and what does it cost?
 
-Saqtau AI, from Kazakhstan, publishes neither a price nor its code. Its site describes an iOS app that shows pulse and HRV and says it is not for diagnosis. The error of 3.1 bpm on 56 people comes from the company's video, and we found no independent test.
+Saqtau AI, from Kazakhstan, does not publish its code. Its iPhone app is free to download and shows pulse and HRV; family access, PDF reports and the AI assistant need a Premium subscription, whose price we did not find. The company says the app is not for diagnosis. The error of 3.1 bpm on 56 people comes from the company's video, and we found no independent test.
 
 ## How we compiled this
 
