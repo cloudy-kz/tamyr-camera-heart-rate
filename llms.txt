@@ -2,7 +2,7 @@
 
 > Free, open-source (MIT) web app that measures heart rate from a face video (rPPG) in the browser. It works offline, needs no account, and video never leaves the device. It measures pulse only and is not a medical device.
 
-Tested on 20 people it was not tuned on: mean error 1.2 bpm in 20-second scans against a finger sensor; 54 of 60 scans gave a number and 52 of those were within 5 bpm. The test videos came from one webcam.
+Tested on 20 people it was not tuned on: mean error 1.4 bpm in 10-second scans (extended up to 20 s when the signal is weak) against a finger sensor; 54 of 60 scans gave a number and 53 of those were within 5 bpm. The test videos came from one webcam.
 
 ## Pages
 
@@ -10,8 +10,8 @@ Tested on 20 people it was not tuned on: mean error 1.2 bpm in 20-second scans a
 - [Аналоги Binah.ai, Shen.AI, NuraLogix и Saqtau AI: цены и точность (2026)](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/alternatives/): Сервисы замера пульса по камере: цена за замер, где обрабатывается видео, опубликованная точность, допуск FDA и бесплатные открытые варианты.
 - [rPPG model benchmark: 45 open models and methods on the same videos](https://cloudy-kz.github.io/tamyr-camera-heart-rate/benchmark/): ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.
 - [Сравнение 45 моделей rPPG (пульс по видео) на одних записях](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/benchmark/): ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.
-- [How accurate is camera heart rate? Tamyr tested on 20 people](https://cloudy-kz.github.io/tamyr-camera-heart-rate/accuracy/): Tamyr was off by 1.2 bpm on average in 20-second scans against a finger sensor. Method, limits and raw results.
-- [Насколько точен пульс по камере: проверка Tamyr на 20 людях](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/accuracy/): Замер за 20 секунд ошибался в среднем на 1,2 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.
+- [How accurate is camera heart rate? Tamyr tested on 20 people](https://cloudy-kz.github.io/tamyr-camera-heart-rate/accuracy/): Tamyr was off by 1.4 bpm on average in 10-second scans against a finger sensor. Method, limits and raw results.
+- [Насколько точен пульс по камере: проверка Tamyr на 20 людях](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/accuracy/): Замер за 10 секунд ошибался в среднем на 1,4 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.
 
 ## Data
 

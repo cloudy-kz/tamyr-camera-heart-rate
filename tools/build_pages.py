@@ -62,8 +62,8 @@ PAGES = [  # source, address, language, title for search results, description
     ('docs/ALTERNATIVES.ru.md', 'ru/alternatives/', 'ru', 'Аналоги Binah.ai, Shen.AI, NuraLogix и Saqtau AI: цены и точность (2026)', 'Сервисы замера пульса по камере: цена за замер, где обрабатывается видео, опубликованная точность, допуск FDA и бесплатные открытые варианты.'),
     ('docs/RESEARCH.md', 'benchmark/', 'en', 'rPPG model benchmark: 45 open models and methods on the same videos', 'ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM and more: error, speed and licence of each, with scripts to reproduce.'),
     ('docs/RESEARCH.ru.md', 'ru/benchmark/', 'ru', 'Сравнение 45 моделей rPPG (пульс по видео) на одних записях', 'ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.'),
-    ('docs/ACCURACY.md', 'accuracy/', 'en', 'How accurate is camera heart rate? Tamyr tested on 20 people', 'Tamyr was off by 1.2 bpm on average in 20-second scans against a finger sensor. Method, limits and raw results.'),
-    ('docs/ACCURACY.ru.md', 'ru/accuracy/', 'ru', 'Насколько точен пульс по камере: проверка Tamyr на 20 людях', 'Замер за 20 секунд ошибался в среднем на 1,2 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.'),
+    ('docs/ACCURACY.md', 'accuracy/', 'en', 'How accurate is camera heart rate? Tamyr tested on 20 people', 'Tamyr was off by 1.4 bpm on average in 10-second scans against a finger sensor. Method, limits and raw results.'),
+    ('docs/ACCURACY.ru.md', 'ru/accuracy/', 'ru', 'Насколько точен пульс по камере: проверка Tamyr на 20 людях', 'Замер за 10 секунд ошибался в среднем на 1,4 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.'),
 ]
 for src, *_ , in PAGES:
     if not os.path.exists(src): continue
@@ -163,7 +163,7 @@ write('llms.txt', f'''# Tamyr
 
 > Free, open-source (MIT) web app that measures heart rate from a face video (rPPG) in the browser. It works offline, needs no account, and video never leaves the device. It measures pulse only and is not a medical device.
 
-Tested on 20 people it was not tuned on: mean error 1.2 bpm in 20-second scans against a finger sensor; 54 of 60 scans gave a number and 52 of those were within 5 bpm. The test videos came from one webcam.
+Tested on 20 people it was not tuned on: mean error 1.4 bpm in 10-second scans (extended up to 20 s when the signal is weak) against a finger sensor; 54 of 60 scans gave a number and 53 of those were within 5 bpm. The test videos came from one webcam.
 
 ## Pages
 

@@ -6,7 +6,7 @@
 
 ![Tamyr on a phone: start screen, history and the model comparison](assets/social.png)
 
-Look at the camera for 20 seconds and get your heart rate. No account, no server, no limits. The code is MIT-licensed, so you can build it into your own product, including a commercial one.
+Look at the camera for 10 seconds and get your heart rate. No account, no server, no limits. The code is MIT-licensed, so you can build it into your own product, including a commercial one.
 
 *Tamyr* (тамыр) is Kazakh for "blood vessel" and "root".
 
@@ -16,9 +16,9 @@ Tested against a finger sensor on 20 people the app was not tuned on:
 
 | | Result |
 |---|---|
-| Average error, 20 s scan | **1.2 bpm** |
-| Scans within 5 bpm | 52 of 54 |
-| Scans with no number because the signal was weak | 2 of 40 |
+| Average error, 10 s scan | **1.4 bpm** |
+| Scans within 5 bpm | 53 of 54 |
+| Scans with no number because the signal was weak | 6 of 60 |
 
 The test videos come from a webcam. Phones have not been tested against a sensor yet. The method and limits are in [ACCURACY.md](docs/ACCURACY.md).
 
@@ -26,7 +26,7 @@ The test videos come from a webcam. Phones have not been tested against a sensor
 
 | Service | Price | Video processed | Pulse error it publishes | Open source |
 |---|---|---|---|---|
-| **Tamyr** | **0** | on the device | 1.2 bpm, 20 people | yes |
+| **Tamyr** | **0** | on the device | 1.4 bpm, 20 people | yes |
 | Shen.AI | from €500 a month | on the device | 0.14 bpm, 35 people | no |
 | Binah.ai | on request | on the device | 0.7 bpm, 4,246 people | no |
 | VitalLens | free to 40 scans, then from $19 a month | cloud | 1.57 bpm, 422 people | API closed, clients open |

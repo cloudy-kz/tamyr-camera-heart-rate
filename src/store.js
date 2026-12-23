@@ -3,7 +3,14 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const key = id => id === 'me' ? 'tamyr.history' : `tamyr.history.${id}`;
 
-export const settings = () => { const s = { theme: 'auto', dur: 20, sound: true, vib: false, profile: 'me', seen: false, ...read('tamyr.settings', {}) }; if (s.dur !== 60) s.dur = 20; return s; };
+/** Scan lengths to choose from, seconds; the first is the default. */
+export const LENGTHS = [10, 20, 30, 60];
+export const settings = () => {
+  const old = read('tamyr.settings', {}), s = { theme: 'auto', sound: true, vib: false, profile: 'me', seen: false, ...old, v: 2 };
+  // Before v2 the default was 20 s and got saved with any other preference, so it was not a choice.
+  if (!LENGTHS.includes(s.dur) || (old.v !== 2 && s.dur !== 60)) s.dur = LENGTHS[0];
+  return s;
+};
 export const saveSettings = s => write('tamyr.settings', s);
 export const profiles = () => read('tamyr.profiles', [{ id: 'me' }]);
 export function addProfile(name) {

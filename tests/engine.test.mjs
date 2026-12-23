@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEngine, variability } from '../src/engine.js';
+import { createEngine, scanDone, variability } from '../src/engine.js';
 import { bandpass, power, resample } from '../src/dsp.js';
 
 // Synthetic face: skin colour with a small pulse in green, irregular frame times like a real camera.
@@ -50,4 +50,12 @@ test('variability is withheld on irregular beats and measured on regular ones', 
   const reg = synth(70, 40, { noise: 0 }).map(s => ({ ...s, bvp: Math.sin(2 * Math.PI * 70 / 60 * s.t) }));
   const v = variability(reg, 70);
   assert.ok(v && v.rmssd < 30, JSON.stringify(v));
+});
+
+test('a short scan goes on until a clear reading, 20 s at most', () => {
+  assert.equal(scanDone(9.9, 10, [{ ok: true }]), false);
+  assert.equal(scanDone(10, 10, [{ ok: true }]), true);
+  assert.equal(scanDone(10, 10, [{ ok: false }]), false);
+  assert.equal(scanDone(20, 10, []), true);
+  assert.equal(scanDone(20, 30, [{ ok: true }]), false);
 });

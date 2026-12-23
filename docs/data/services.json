@@ -31,11 +31,11 @@
     "ru": "Пульс",
     "kk": "Пульс"
    },
-   "error": "1.2",
+   "error": "1.4",
    "people": "20",
    "accuracy": {
-    "en": "MAE 1.2 bpm, 20 people, 20 s scan, our own test on open data",
-    "ru": "MAE 1,2 уд/мин, 20 человек, замер 20 с, наш тест на открытых данных"
+    "en": "MAE 1.4 bpm, 20 people, 10 s scan, our own test on open data",
+    "ru": "MAE 1,4 уд/мин, 20 человек, замер 10 с, наш тест на открытых данных"
    },
    "regulator": {
     "en": "None",

@@ -6,7 +6,7 @@ We make one of the free options, Tamyr, so check our reading against the linked 
 
 ## Short answer
 
-- **You need pulse only, for free:** [Tamyr](../README.md) runs in the browser, on the device, with open code. Error in our test: 1.2 bpm on 20 people.
+- **You need pulse only, for free:** [Tamyr](../README.md) runs in the browser, on the device, with open code. Error in our test: 1.4 bpm on 20 people.
 - **You need a ready SDK with more metrics and support:** Shen.AI publishes its prices, from €500 a month. Binah.ai sells on request. Both process video on the device.
 - **You need the cheapest hosted API:** VitalLens is free up to 40 scans a month and costs $19 up to 400. Face crops go to its cloud.
 - **You need regulatory clearance:** Presage, FaceHeart, PanopticAI and NuraLogix have FDA clearance for pulse and breathing, each for one specific product and use.
@@ -17,7 +17,7 @@ We make one of the free options, Tamyr, so check our reading against the linked 
 <!-- table:services -->
 | Service | Price | Video is processed | What it measures | Published pulse accuracy | Regulator |
 |---|---|---|---|---|---|
-| **Tamyr** | Free | On the device | Pulse | MAE 1.2 bpm, 20 people, 20 s scan, our own test on open data | None |
+| **Tamyr** | Free | On the device | Pulse | MAE 1.4 bpm, 20 people, 10 s scan, our own test on open data | None |
 | [Shen.AI](https://shen.ai) | €500 a month for 500 scans, €1,000 for 1,000, €1,500 for 2,000. Enterprise from €0.15 a scan. 30-day trial | On the device | Pulse, HRV, breathing, stress; blood pressure from the Standard plan; 30+ in Pro | MAE 0.14 bpm over 60 s, 35 people, seated, bright light. Peer-reviewed, supported by the vendor, run on its research app and server rather than the SDK | A separate CE edition is offered; class not found |
 | [Binah.ai](https://www.binah.ai) | On request. In 2022 the press reported about $30 a user a year at 10,000 users | On the device | Vital signs, stress, “blood tests” and a wellness score, in the vendor's words | MAE 0.7 bpm, 4,246 people, seated, fixed light. The vendor's own report; recordings with very low signal quality were excluded | Not found |
 | [VitalLens (Rouast)](https://www.rouast.com) | Free up to 40 scans a month, $19 up to 400, $199 up to 8,000, prepaid from $39 | Cloud | Pulse, breathing, HRV | MAE 1.57 bpm, 422 people, the vendor's own figure | None; the vendor says it is not a medical device |

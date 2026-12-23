@@ -32,7 +32,7 @@ FacePhys is not run: its licence allows academic research only.
 python tools/serve.py --data path/to/mcd           # serves the app and the recordings, frame by frame
 node tools/capture.mjs traces                       # runs tools/eval.html in headless Chrome: real tracker + network
 node tools/replay.mjs traces test                   # scores src/engine.js on the test split
-node research/scan_length.mjs traces test           # 30 and 60 s scans, and each part of the engine on its own
+node research/scan_length.mjs traces test           # scans of 10 to 60 s, the app's default scan, and each part of the engine on its own
 node research/compare_heldout.mjs traces research/res_or   # Tamyr against ME-rPPG on people it was not tuned on
 ```
 

@@ -1,7 +1,7 @@
-// Accuracy of a scan as the app takes it (20, 30 or 60 s), and what the fusion adds over its parts.
+// Accuracy of a scan as the app takes it (10, 20 or 60 s; 30 s was the default before), and what the fusion adds over its parts.
 // node research/scan_length.mjs <tracesDir> [split]
 import fs from 'node:fs';
-import { createEngine, FS } from '../src/engine.js';
+import { createEngine, scanDone, STRETCH, FS } from '../src/engine.js';
 import { resample, bandpass, power } from '../src/dsp.js';
 const [dir, split] = process.argv.slice(2);
 const F = Array.from({ length: 841 }, (_, i) => 0.7 + i * 2.8 / 840);
@@ -32,7 +32,27 @@ function score(sec, opt, firstOnly) {
   return { sec, scans: n, answered: err.length, MAE: f2(mean(err)), median: f2(err[err.length >> 1]), within5: f2(err.filter(e => e <= 5).length / err.length), worst: f2(err.at(-1) ?? 0), people: id.size };
 }
 console.log('recordings', recs.length, 'seconds each', recs.map(r => Math.round(r.t.at(-1) - r.t[0])).sort((a, b) => a - b).filter((_, i, a) => i === 0 || i === a.length - 1).join('-'));
-console.table([['first scan', score(20, {}, true)], ['all scans', score(20, {})], ['first scan', score(30, {}, true)], ['all scans', score(30, {})], ['all scans', score(60, {})]].map(([k, v]) => ({ what: k, ...v })));
+console.table([['first scan', score(10, {}, true)], ['all scans', score(10, {})], ['first scan', score(20, {}, true)], ['all scans', score(20, {})], ['first scan', score(30, {}, true)], ['all scans', score(30, {})], ['all scans', score(60, {})]].map(([k, v]) => ({ what: k, ...v })));
+// What the app does by default: 10 s, going on to at most 20 s while there is no clear reading yet.
+function shipped(firstOnly) {
+  let scans = 0, longer = 0, secs = 0; const err = [];
+  for (const r of recs) for (let a = r.t[0], last = r.t.at(-1); a + STRETCH <= last + 0.5; a += STRETCH) {
+    const e = createEngine(); let next = a + 1, end = a + STRETCH;
+    for (let i = 0; i < r.t.length; i++) {
+      const t = r.t[i]; if (t < a) continue;
+      e.push({ t: t - a, regions: r.regions[i], bvp: r.bvp[i], nose: r.nose[i], size: r.size[i] });
+      if (t >= next) { next += 1; e.update(); }
+      if (scanDone(t - a, 10, e.readings)) { end = t; break; }
+    }
+    scans++; secs += end - a; if (end - a > 10.5) longer++;
+    const { bpm } = e.summary(); if (bpm) err.push(Math.abs(bpm - refHr(r, a, end)));
+    if (firstOnly) break;
+  }
+  err.sort((x, y) => x - y);
+  return { scans, longer, seconds: f2(secs / scans), answered: err.length, MAE: f2(mean(err)), median: f2(err[err.length >> 1]), within5: err.filter(e => e <= 5).length, worst: f2(err.at(-1)) };
+}
+console.log('As the app scans by default: 10 s, up to 20 s without a clear reading');
+console.table([{ what: 'first scan', ...shipped(true) }, { what: 'all scans', ...shipped(false) }]);
 const parts = { 'fusion (shipped)': {}, 'network only': { netPrior: 1e9 }, 'colour regions only': { netPrior: 0 } };
 const seen = new Map(), refAt = (r, t) => { const k = r.id + t; if (!seen.has(k)) seen.set(k, refHr(r, t - 10, t)); return seen.get(k); };
 const rows = {}, cover = {};

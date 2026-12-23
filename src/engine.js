@@ -15,6 +15,11 @@ export const DEFAULTS = {
   minQuality: 0.5,     // below this a reading is withheld
 };
 
+/** Longest a short scan may run while it waits for its first clear reading, seconds. */
+export const STRETCH = 20;
+/** Is a scan of `dur` seconds over at second t? A short one without a clear reading goes on instead of failing. */
+export const scanDone = (t, dur, readings) => t >= dur && (t >= STRETCH || readings.some(r => r.ok));
+
 /** Spectral quality: share of in-band power near the peak and its first harmonic. */
 function quality(p) {
   let k = 0, tot = 0;

@@ -1,6 +1,6 @@
 import { createTracking } from './tracking.js';
 import { download as fetchModels } from './assets.js';
-import { createEngine } from './engine.js';
+import { createEngine, scanDone, STRETCH } from './engine.js';
 import { REGIONS } from './face.js';
 import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
@@ -279,10 +279,10 @@ function showChecks() {
   for (const li of all('#checks li')) { const s = shown[li.dataset.check]; li.className = s == null ? '' : s ? 'is-ok' : 'is-bad'; }
   body.classList.toggle('has-face', !!shown.face);
 }
-const fileLength = () => Math.min(video.duration || set.dur, 120);
+const scanLength = () => run.file ? Math.min(video.duration || set.dur, 120) : run.long ? STRETCH : set.dur;
 function collect(f, ts, problem, spent) {
   if (run.t0 === null) { run.t0 = ts; run.wall = performance.now(); }
-  const tt = ts - run.t0, dur = run.file ? fileLength() : set.dur;
+  const tt = ts - run.t0, dur = scanLength();
   run.slow = .9 * run.slow + .1 * spent;
   // On a slow device skip frames rather than let the network fall further and further behind.
   if (f && pending.size < 8) {
@@ -301,10 +301,11 @@ function collect(f, ts, problem, spent) {
     run.now = {}; run.seen = 0;
     if (why) run.problems[why] = (run.problems[why] || 0) + 1;
     run.marks.push(r ? r.ok ? 'good' : 'bad' : f ? null : 'bad');
-    coach(why || 'hold'); live(r); marks();
+    if (!run.file && tt >= dur && !scanDone(tt, dur, engine.readings)) run.long = true;
+    coach(why || (run.long ? 'longer' : 'hold')); live(r); marks();
   }
-  progress(Math.min(1, tt / dur), tt);
-  if (tt >= dur) finish();
+  progress(Math.min(1, tt / scanLength()), tt);
+  if (run.file ? tt >= dur : scanDone(tt, set.dur, engine.readings)) finish();
 }
 function live(r) {
   // Between clear readings the last number stays, faded, instead of blinking to dashes.
@@ -317,7 +318,7 @@ function live(r) {
   [...$('bars').children].forEach((b, i) => { b.className = i < on ? 'is-on' : ''; });
 }
 function marks() {
-  const m = run.marks, total = run.file ? Math.round(fileLength()) : set.dur;
+  const m = run.marks, total = Math.round(scanLength());
   if ($('ticks').children.length !== total) $('ticks').replaceChildren(...Array.from({ length: total }, () => el('i')));
   $('ticks').classList.toggle('ticks--fine', total > 60);
   [...$('ticks').children].forEach((b, i) => { b.className = m[i] ? `is-${m[i]}` : ''; });
@@ -370,7 +371,7 @@ function renderResult() {
   $('r-bpm').textContent = current.bpm;
   $('r-time').textContent = new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(current.ts);
   $('r-mark').style.setProperty('--at', Math.max(0, Math.min(1, (current.bpm - 50) / 70)));
-  $('r-spread').textContent = '±' + num(current.spread);
+  $('r-spread').textContent = current.good > 1 ? '±' + num(current.spread) : t('na');
   $('r-good').textContent = `${current.good}/${current.total}`;
   $('r-usual').textContent = usual() ?? t('na');
 }
@@ -490,7 +491,7 @@ const route = () => {
 addEventListener('hashchange', route);
 all('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
 document.querySelector('.brand').onclick = e => { e.preventDefault(); location.hash = 'measure'; };
-all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: set.dur === 20 ? 60 : 20 }); });
+all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: store.LENGTHS[(store.LENGTHS.indexOf(set.dur) + 1) % store.LENGTHS.length] }); });
 all('[data-again]').forEach(b => { b.onclick = () => measure(); });
 $('lang').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(lang) + 1) % k.length]); };
 $('welcome-go').onclick = () => { save({ seen: true }); go('measure'); preview(); };

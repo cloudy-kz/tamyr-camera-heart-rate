@@ -1,9 +1,11 @@
 # How accurate is Tamyr?
 
-On 20 people the engine never saw during tuning, a 20-second scan was off by 1.2 bpm on average, compared with a finger sensor worn at the same time.
+On 20 people the engine never saw during tuning, a 10-second scan was off by 1.4 bpm on average, compared with a finger sensor worn at the same time.
 
 | Held-out scans | Scans | Got a number | Mean error | Median error | Within 5 bpm | Worst |
 |---|---|---|---|---|---|---|
+| **10 s, the default, three scans per person** | 60 | 54 | 1.35 | 1.00 | 53 of 54 | 6.1 |
+| 10 s, the default, first scan of each person | 20 | 16 | 1.92 | 2.10 | 16 of 16 | 4.3 |
 | 20 s, three scans per person | 60 | 54 | 1.18 | 0.61 | 52 of 54 | 5.9 |
 | 20 s, first scan of each person | 20 | 16 | 0.73 | 0.47 | 16 of 16 | 2.3 |
 | 30 s, first scan of each person | 20 | 18 | 1.10 | 0.62 | 18 of 18 | 4.6 |
@@ -12,7 +14,9 @@ On 20 people the engine never saw during tuning, a 20-second scan was off by 1.2
 
 Errors are in beats per minute. When a scan got no number, the app says the signal is weak and asks for another.
 
-The app scans for 20 seconds by default, with 60 seconds as an option. The 20-second scan is as accurate as the 30-second one we used before, but more often ends without a number: 6 of 60 scans against 2 of 40.
+The app scans for 10 seconds by default. You can also choose 20, 30 or 60. If the signal is not clear after 10 seconds, the scan goes on until the first clear reading, for 20 seconds at most. That happened in 25 of 60 test scans, and the average scan took 12 seconds. With a hard stop at 10 seconds, 43 of 120 scans gave no number.
+
+The short scan is slightly less accurate than the 20-second one: 1.35 against 1.18 bpm. Both gave a number in 54 of 60 scans. For the fewest failed scans choose 30 or 60 seconds.
 
 Longer scans have a slightly larger error, most likely because pulse changes within a minute: Tamyr reports the middle of its readings, while the reference is the strongest frequency over the whole minute.
 
