@@ -12,6 +12,7 @@ export function addProfile(name) {
   return id;
 }
 export const history = id => read(key(id), []);
+export const setHistory = (id, h) => write(key(id), h);
 export const addRecord = (id, r) => write(key(id), [...history(id), r]);
 /** Deletes measurements and profiles; keeps theme, language and other preferences. */
 export function clear() {

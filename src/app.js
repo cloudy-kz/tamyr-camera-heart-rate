@@ -4,6 +4,7 @@ import { createEngine } from './engine.js';
 import { REGIONS } from './face.js';
 import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
+import { pack, unpack, merge } from './share.js';
 
 const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const overlay = document.getElementById('overlay').getContext('2d');
@@ -15,6 +16,7 @@ const icon = (name, cls = '') => { const s = svg('svg', { class: `ic ${cls}`, 'a
 
 const set = store.settings(), engine = createEngine();
 let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, tag = 'Rest', period = 30;
+let shared = null;   // measurements from someone's link; undefined when the link is damaged
 let loading, loaded = 0, failed = false, opening = 0, wasOpen = false, shown = {};   // shown: the light, face and still checks as displayed
 const t = k => T[lang][k] ?? T.en[k] ?? k;
 // Browsers rarely ship Kazakh formats; Russian ones use the same decimal comma and 24-hour clock.
@@ -393,10 +395,13 @@ function when(ts) {
   const d = Math.round((dayOf(Date.now()) - dayOf(ts)) / 864e5), time = new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(ts);
   return `${d === 0 ? t('today') : d === 1 ? t('yesterday') : new Intl.DateTimeFormat(locale(), { day: 'numeric', month: lang === 'kk' ? '2-digit' : 'short' }).format(ts)} ${time}`;
 }
+const rows = () => shared === null ? store.history(set.profile) : shared ?? [];
 function renderHistory() {
-  const h = store.history(set.profile), since = Date.now() - period * 864e5, recent = h.filter(x => x.ts >= since), b = recent.map(x => x.bpm);
+  const h = rows(), since = Date.now() - period * 864e5, recent = h.filter(x => x.ts >= since), b = recent.map(x => x.bpm);
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, half = b.length >> 1;
-  $('export').hidden = !h.length;
+  $('export').hidden = !h.length; $('send').hidden = shared !== null;
+  $('from-link').hidden = shared === null; $('keep').hidden = !shared;
+  $('from-link-text').textContent = t(shared === undefined ? 'badLink' : 'fromLink');
   $('h-avg').textContent = b.length ? Math.round(mean(b)) : '--'; $('h-avg').classList.toggle('is-empty', !b.length);
   const tr = b.length >= 4 ? Math.round(mean(b.slice(half)) - mean(b.slice(0, half))) : null;
   $('h-trend').textContent = tr === null ? t('na') : `${tr > 0 ? '+' : tr < 0 ? '-' : ''}${Math.abs(tr)}`;
@@ -420,22 +425,34 @@ function download(name, text, type) {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   $('export').open = false;
 }
+$('send').onclick = async () => {
+  const url = `${location.origin}${location.pathname}#shared=${pack(rows())}`;
+  if (navigator.share) { $('export').open = false; navigator.share({ title: t('shareTitle'), url }).catch(() => {}); return; }
+  try { await navigator.clipboard.writeText(url); } catch { prompt(t('copyLink'), url); return; }
+  $('send').textContent = t('copied'); setTimeout(() => { $('send').textContent = t('send'); $('export').open = false; }, 1500);
+};
+$('keep').onclick = () => {
+  const name = prompt(t('profileName'))?.trim().slice(0, 24); if (!name) return;
+  const id = store.profiles().find(p => p.name === name)?.id ?? store.addProfile(name);
+  store.setHistory(id, merge(store.history(id), shared));
+  save({ profile: id }); location.hash = 'history';
+};
 $('csv').onclick = () => {
   // A leading apostrophe stops spreadsheets from running text that looks like a formula.
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s) && isNaN(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
-  const rows = [['time', 'bpm', 'quality', 'spread', 'tag', 'note'], ...store.history(set.profile).map(x => [new Date(x.ts).toISOString(), x.bpm, x.quality, x.spread, x.tag, x.note])];
-  download('tamyr-history.csv', rows.map(r => r.map(cell).join(',')).join('\n'), 'text/csv');
+  const table = [['time', 'bpm', 'quality', 'spread', 'tag', 'note'], ...rows().map(x => [new Date(x.ts).toISOString(), x.bpm, x.quality, x.spread, x.tag, x.note])];
+  download('tamyr-history.csv', table.map(r => r.map(cell).join(',')).join('\n'), 'text/csv');
 };
-$('json').onclick = () => download('tamyr-history.json', JSON.stringify(store.history(set.profile), null, 1), 'application/json');
+$('json').onclick = () => download('tamyr-history.json', JSON.stringify(rows(), null, 1), 'application/json');
 $('report').onclick = () => {
   $('export').open = false; const w = open('', '_blank'); if (!w) return;
-  const d = w.document, p = store.profiles().find(x => x.id === set.profile);
+  const d = w.document, p = shared === null && store.profiles().find(x => x.id === set.profile);
   const add = (k, text) => { const e = d.createElement(k); e.textContent = text; d.body.append(e); return e; };
   d.title = 'Tamyr'; add('h1', `Tamyr: ${p?.name || t('history')}`); add('p', t('reportNote'));
   const tb = d.createElement('table'); tb.border = 1; tb.cellPadding = 6; d.body.append(tb);
   const line = cells => { const tr = tb.insertRow(); cells.forEach(v => { tr.insertCell().textContent = v; }); };
   line([t('time'), t('bpm'), t('quality'), t('tag')]);
-  for (const x of store.history(set.profile)) line([new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(x.ts), x.bpm, Math.round(x.quality * 100) + '%', x.note || t('tag' + (x.tag || 'Rest'))]);
+  for (const x of rows()) line([new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(x.ts), x.bpm, Math.round(x.quality * 100) + '%', x.note || t('tag' + (x.tag || 'Rest'))]);
   w.print();
 };
 
@@ -463,7 +480,13 @@ async function renderAbout() {
 $('bars').append(...Array.from({ length: 10 }, () => el('i')));
 // Tabs live in the address, so Back works and a page can be linked to.
 const TABS = ['measure', 'history', 'settings', 'about'];
-const route = () => { const h = location.hash.slice(1); go(h === 'about' ? h : !set.seen ? 'welcome' : TABS.includes(h) ? h : 'measure'); };
+const route = () => {
+  const h = location.hash.slice(1), was = shared;
+  shared = h.startsWith('shared=') ? unpack(h.slice(7)) ?? undefined : null;
+  if (shared !== null) { period = 90; go('history'); render(); return; }
+  if (was !== null) render();
+  go(h === 'about' ? h : !set.seen ? 'welcome' : TABS.includes(h) ? h : 'measure');
+};
 addEventListener('hashchange', route);
 all('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
 document.querySelector('.brand').onclick = e => { e.preventDefault(); location.hash = 'measure'; };

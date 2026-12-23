@@ -110,7 +110,8 @@
 <main class="view view--history page">
   <div class="between"><h1 class="h1" data-t="history">History</h1>
     <details class="menu" id="export"><summary class="chip"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-t="export">Export</span></summary>
-      <div class="menu__list"><button class="menu__i" id="report" data-t="pdf">PDF for a doctor</button><button class="menu__i" id="csv">CSV</button><button class="menu__i" id="json">JSON</button></div></details></div>
+      <div class="menu__list"><button class="menu__i" id="send" data-t="send">Link for a doctor or family</button><p class="menu__note fine" data-t="linkNote">Opens for anyone who has it</p><button class="menu__i" id="report" data-t="pdf">PDF for a doctor</button><button class="menu__i" id="csv">CSV</button><button class="menu__i" id="json">JSON</button></div></details></div>
+  <div class="between" id="from-link" hidden><p id="from-link-text"></p><button class="chip" id="keep" data-t="keep">Save as a profile</button></div>
   <div class="seg" id="period" role="group" data-label="period"></div>
   <div class="g2">
     <section class="card">

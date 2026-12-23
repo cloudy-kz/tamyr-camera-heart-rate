@@ -92,9 +92,11 @@ html { background: var(--bg); scrollbar-gutter: stable; }
 .menu { position: relative; }
 .menu summary { list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu__list { position: absolute; z-index: 2; inset-block-start: calc(100% + 6px); inset-inline-end: 0; min-width: 180px; display: grid; padding: 6px; border: 1px solid var(--line); border-radius: 20px; background: var(--s1); }
+.menu__list { position: absolute; z-index: 2; inset-block-start: calc(100% + 6px); inset-inline-end: 0; min-width: 250px; display: grid; padding: 6px; border: 1px solid var(--line); border-radius: 20px; background: var(--s1); }
 .menu__i { min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: none; text-align: start; font-size: 15px; }
 .menu__i:hover { background: var(--s2); }
+.menu__note { padding: 0 14px 8px; border-block-end: 1px solid var(--line); }
+.between[hidden] { display: none; }
 
 /* Shared layout */
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
