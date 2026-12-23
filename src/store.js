@@ -3,7 +3,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const key = id => id === 'me' ? 'tamyr.history' : `tamyr.history.${id}`;
 
-export const settings = () => ({ theme: 'auto', dur: 30, sound: true, vib: false, profile: 'me', seen: false, ...read('tamyr.settings', {}) });
+export const settings = () => { const s = { theme: 'auto', dur: 20, sound: true, vib: false, profile: 'me', seen: false, ...read('tamyr.settings', {}) }; if (s.dur !== 60) s.dur = 20; return s; };
 export const saveSettings = s => write('tamyr.settings', s);
 export const profiles = () => read('tamyr.profiles', [{ id: 'me' }]);
 export function addProfile(name) {

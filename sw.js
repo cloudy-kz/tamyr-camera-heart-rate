@@ -1,6 +1,6 @@
 // Offline: everything is cached on the first visit. Models and libraries then come from the cache;
 // the app's own small files are checked on the network first, so updates arrive at once.
-const VERSION = 'tamyr-v4';
+const VERSION = 'tamyr-v5';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png',
   'assets/fonts/Geist-Variable.woff2', 'assets/fonts/GeistMono-Variable.woff2',

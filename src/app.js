@@ -467,7 +467,7 @@ const route = () => { const h = location.hash.slice(1); go(h === 'about' ? h : !
 addEventListener('hashchange', route);
 all('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
 document.querySelector('.brand').onclick = e => { e.preventDefault(); location.hash = 'measure'; };
-all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: set.dur === 30 ? 60 : 30 }); });
+all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: set.dur === 20 ? 60 : 20 }); });
 all('[data-again]').forEach(b => { b.onclick = () => measure(); });
 $('lang').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(lang) + 1) % k.length]); };
 $('welcome-go').onclick = () => { save({ seen: true }); go('measure'); preview(); };

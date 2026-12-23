@@ -1,4 +1,4 @@
-// Accuracy of a scan as the app takes it (30 or 60 s), and what the fusion adds over its parts.
+// Accuracy of a scan as the app takes it (20, 30 or 60 s), and what the fusion adds over its parts.
 // node research/scan_length.mjs <tracesDir> [split]
 import fs from 'node:fs';
 import { createEngine, FS } from '../src/engine.js';
@@ -32,7 +32,7 @@ function score(sec, opt, firstOnly) {
   return { sec, scans: n, answered: err.length, MAE: f2(mean(err)), median: f2(err[err.length >> 1]), within5: f2(err.filter(e => e <= 5).length / err.length), worst: f2(err.at(-1) ?? 0), people: id.size };
 }
 console.log('recordings', recs.length, 'seconds each', recs.map(r => Math.round(r.t.at(-1) - r.t[0])).sort((a, b) => a - b).filter((_, i, a) => i === 0 || i === a.length - 1).join('-'));
-console.table([['first scan', score(30, {}, true)], ['all scans', score(30, {})], ['all scans', score(60, {})]].map(([k, v]) => ({ what: k, ...v })));
+console.table([['first scan', score(20, {}, true)], ['all scans', score(20, {})], ['first scan', score(30, {}, true)], ['all scans', score(30, {})], ['all scans', score(60, {})]].map(([k, v]) => ({ what: k, ...v })));
 const parts = { 'fusion (shipped)': {}, 'network only': { netPrior: 1e9 }, 'colour regions only': { netPrior: 0 } };
 const seen = new Map(), refAt = (r, t) => { const k = r.id + t; if (!seen.has(k)) seen.set(k, refHr(r, t - 10, t)); return seen.get(k); };
 const rows = {}, cover = {};
