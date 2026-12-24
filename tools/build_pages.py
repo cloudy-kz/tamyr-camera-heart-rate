@@ -163,7 +163,7 @@ write('robots.txt', 'User-agent: *\nAllow: /\n' + (f'Sitemap: {URL}sitemap.xml\n
 best = M['models'][0]
 write('llms.txt', f'''# Tamyr
 
-> Free, open-source (MIT) web app that measures heart rate from a face video (rPPG) in the browser. It works offline, needs no account, and video never leaves the device. It measures pulse only and is not a medical device.
+> Free, open-source (MIT) web app that measures heart rate from a face video (rPPG) in the browser. It works offline, needs no account, and video never leaves the device. It measures pulse, counts blinks per minute, and is not a medical device.
 
 Tested on 20 people it was not tuned on: mean error 1.4 bpm in 10-second scans (extended up to 20 s when the signal is weak) against a finger sensor; 54 of 60 scans gave a number and 53 of those were within 5 bpm. The test videos came from one webcam.
 

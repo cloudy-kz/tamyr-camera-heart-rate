@@ -33,7 +33,7 @@ The test videos come from a webcam. Phones have not been tested against a sensor
 | Upvio | $500 for 500 scans | on the device | ±1 to 3 bpm | no |
 | Saqtau AI | free app, Premium price not found | not stated | 3.1 bpm, 56 people | no |
 
-Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse only: in [our test](docs/ACCURACY.md#what-we-leave-out) HRV and breathing from the camera did not match the sensor. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
+Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse and counts blinks: in [our test](docs/ACCURACY.md#what-we-leave-out) HRV and breathing from the camera did not match the sensor. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
 
 ## Which model is best
 
@@ -73,6 +73,7 @@ To try it on your own computer, use any static file server. One is included, for
 - Checks light, face position and stillness before you start.
 - Shows the reason instead of a number when the signal is weak.
 - Measures from the camera or a video file.
+- Counts blinks for a minute and offers a break from the screen: [how it was tested](docs/ACCURACY.md#blinks).
 - Keeps history on the device, with tags, a chart and export to PDF, CSV and JSON.
 - Shares up to 120 measurements with a doctor or family as a link, free. The data is inside the link, after the `#`, so it never reaches a server. Anyone who gets the link can open it, and it cannot be revoked. Names and notes are left out.
 - "Ask AI" opens ChatGPT, Claude, Perplexity or Gemini with a ready question and your last 20 measurements. Data goes to the service you pick only when you press the button. Video is never included.
@@ -107,7 +108,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To cite the project, use [CITATION.cff](
 
 **Does it work on iPhone and Android?** It is a web page, so it opens in a phone browser and can be installed as an app. We have tested it in desktop Chrome at phone sizes, not yet on real phones against a sensor.
 
-**Is my video uploaded?** No. There is no server. History stays in the browser's own storage.
+**Is my video uploaded?** No. There is no server, and a scan makes no requests to other sites. History stays in the browser's own storage.
 
 **Can I use it in a commercial product?** Yes. The code and the ME-rPPG weights are MIT-licensed.
 

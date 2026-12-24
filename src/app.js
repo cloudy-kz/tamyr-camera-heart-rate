@@ -2,6 +2,7 @@ import { createTracking } from './tracking.js';
 import { download as fetchModels } from './assets.js';
 import { createEngine, scanDone, STRETCH } from './engine.js';
 import { REGIONS } from './face.js';
+import { EYES, openness, blinks, rate, LENGTH as BLINK_TIME } from './blink.js';
 import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
 import { pack, unpack, merge, LIMIT as SHARED } from './share.js';
@@ -22,6 +23,7 @@ const { mode, send, theme: look } = parse(location.search), site = send ? host()
 if (mode) { body.dataset.mode = mode; Object.assign(set, { seen: true, dur: store.LENGTHS[0] }, look && { theme: look }); }
 let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, saved = false, tag = 'Rest', period = 30;
 let shared = null;   // measurements from someone's link; undefined when the link is damaged
+let kind = 'pulse', blinkRate = null;   // what is being measured, and the finished blink count per minute
 let loading, loaded = 0, failed = false, opening = 0, wasOpen = false, shown = {};   // shown: the light, face and still checks as displayed
 const t = k => T[lang][k] ?? T.en[k] ?? k;
 // Browsers rarely ship Kazakh formats; Russian ones use the same decimal comma and 24-hour clock.
@@ -58,6 +60,7 @@ function render() {
   choices($('lang-seg'), 'seg__i', langs, lang, setLang);
   choices($('theme'), 'seg__i', [['auto', t('auto')], ['dark', t('darkT')], ['light', t('lightT')]], set.theme, v => save({ theme: v }));
   choices($('period'), 'seg__i', [[7, t('d7')], [30, t('d30')], [90, t('d90')]], period, v => { period = v; render(); });
+  choices($('kinds'), 'seg__i', [['pulse', t('kindPulse')], ['blink', t('kindBlink')]], kind, setKind);
   choices($('tags'), 'chip', TAGS.map(k => [k, t('tag' + k)]), tag, v => { tag = v; render(); });
   choices($('profiles'), 'chip', store.profiles().map(p => [p.id, p.name || t('me')]), set.profile, v => save({ profile: v }));
   $('add-profile').onclick = () => { const name = prompt(t('profileName'))?.trim().slice(0, 24); if (name) save({ profile: store.addProfile(name) }); };
@@ -68,24 +71,25 @@ function render() {
   if (coachKey) $('coach').textContent = t(coachKey);
   startLabel(); renderResult(); renderHistory(); renderAbout(); status();
 }
+function setKind(k) { kind = body.dataset.kind = k; render(); }
 function startLabel() {
   const busy = !failed && (!tracker || opening > 0);
   $('start').disabled = busy; all('[data-again]').forEach(b => { b.disabled = busy; });
-  $('start').textContent = failed ? t('again') : !tracker ? `${t('loading')} ${Math.floor(loaded * 99)}%` : opening ? t('opening') : t(source || mode === 'kiosk' ? 'start' : 'cameraOn');
+  $('start').textContent = failed ? t('again') : !tracker ? `${t('loading')} ${Math.floor(loaded * 99)}%` : opening ? t('opening') : source && kind === 'blink' ? `${t('start')}, ${BLINK_TIME} ${t('sec')}` : t(source || mode === 'kiosk' ? 'start' : 'cameraOn');
 }
 function go(tab) {
   if (body.dataset.tab === tab && body.classList.contains('is-ready')) return;
   if (tab !== 'measure') {
     if (run) cancel();
     opening = 0; closeSource();
-    if (body.dataset.phase === 'weak' || saved) leaveResult();   // nothing unsaved to come back to
+    if (body.dataset.phase === 'weak' || saved || blinkRate !== null) leaveResult();   // nothing unsaved to come back to
   }
   body.dataset.tab = tab;
   all('[data-go]').forEach(b => b.dataset.go === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0); render();
   if (tab === 'measure' && wasOpen && body.dataset.phase === 'idle') preview();
 }
-function leaveResult() { phase('idle'); $('stage').classList.remove('is-still'); progress(0, 0); }
+function leaveResult() { blinkRate = null; relax(false); phase('idle'); $('stage').classList.remove('is-still'); progress(0, 0); }
 function phase(p) { body.dataset.phase = p; status(); rest(); }
 /** Kiosk: nobody at the tablet for a while, so clear the result and switch the camera off. */
 let resting, auto = false;   // auto: start as soon as light, face and stillness are fine
@@ -205,11 +209,12 @@ async function measure(file) {
   if (set.sound) (audio ??= new AudioContext()).resume();
   await loading; if (failed) return;
   if ((file || !source) && !await preview(file)) return;
+  relax(false); blinkRate = null;
   engine.reset(); tracker.reset(); worker.postMessage({ type: 'reset' }); pending.clear();
-  coach(null); run = { t0: null, next: 0, slow: 0, marks: [], problems: {}, now: {}, seen: 0, good: null, file: source.file };
+  coach(null); run = { t0: null, next: 0, slow: 0, marks: [], problems: {}, now: {}, seen: 0, good: null, file: source.file, eyes: [], frames: 0 };
   const mine = run;
   navigator.wakeLock?.request('screen').then(l => run === mine ? (mine.lock = l) : l.release()).catch(() => {});
-  live(null); marks(); progress(0, 0);
+  live(null); marks(); progress(0, 0); if (kind === 'blink') $('bpm').textContent = 0;
   phase('scan'); wave(mine);
 }
 function cancel() {
@@ -218,20 +223,21 @@ function cancel() {
   if (file) closeSource();
 }
 function finish() {
-  const r = run, s = engine.summary(); r.lock?.release(); run = null; coach(null);
+  const r = run, s = kind === 'blink' ? {} : engine.summary(); r.lock?.release(); run = null; coach(null);
   const good = r.marks.filter(m => m === 'good').length, total = r.marks.filter(Boolean).length;
-  if (s.bpm) {
+  if (kind === 'blink' && (blinkRate = rate(r.eyes, r.frames)) !== null) phase('result');
+  else if (s.bpm) {
     current = { ts: Date.now(), bpm: Math.round(s.bpm), quality: +s.quality.toFixed(2), coverage: +(s.coverage || 0).toFixed(2), spread: +s.spread.toFixed(1), good, total };
     tag = 'Rest'; tapMode(false); saved = false;
     phase('result');
   } else {
-    const why = Object.entries(r.problems).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
-    r.why = why.length ? why : ['lowSignal'];
+    const why = Object.entries(r.problems).filter(([, n]) => n > r.frames * .1).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
+    r.why = why.length ? why : [kind !== 'blink' ? 'lowSignal' : r.eyes.length < r.frames * .9 ? 'eyesLost' : 'slow'];
     $('why').replaceChildren(...r.why.map(k => {
       const li = el('li'), text = el('span'); text.dataset.t = k;
       li.append(icon({ dark: 'sun', bright: 'sun', moving: 'move', noFace: 'face', closer: 'face' }[k] || 'activity', 'warn'), text); return li;
     }));
-    $('w-good').textContent = `${good}/${total}`;
+    $('w-good').textContent = kind === 'blink' ? '' : `${good}/${total}`;
     phase('weak');
   }
   closeSource(); render();
@@ -272,7 +278,7 @@ function loop(mine) {
     }
     prev = f && { ts, nose: f.nose };
     settle(state, wait);
-    if (run && run === scan) { drawRegions(f); collect(f, ts, problem, spent); }
+    if (run && run === scan) { drawRegions(f); (kind === 'blink' ? watch : collect)(f, ts, problem, spent); }
     next();
   };
   v.onended = () => { if (source === mine && run) finish(); };
@@ -293,7 +299,7 @@ function showChecks() {
   for (const li of all('#checks li')) { const s = shown[li.dataset.check]; li.className = s == null ? '' : s ? 'is-ok' : 'is-bad'; }
   body.classList.toggle('has-face', !!shown.face);
 }
-const scanLength = () => run.file ? Math.min(video.duration || set.dur, 120) : run.long ? STRETCH : set.dur;
+const scanLength = () => kind === 'blink' ? BLINK_TIME : run.file ? Math.min(video.duration || set.dur, 120) : run.long ? STRETCH : set.dur;
 function collect(f, ts, problem, spent) {
   if (run.t0 === null) { run.t0 = ts; run.wall = performance.now(); }
   const tt = ts - run.t0, dur = scanLength();
@@ -321,6 +327,17 @@ function collect(f, ts, problem, spent) {
   progress(Math.min(1, tt / scanLength()), tt);
   if (run.file ? tt >= dur : scanDone(tt, set.dur, engine.readings)) finish();
 }
+/** Blink scan: a full minute of eye openness; the count on screen catches up twice a second. */
+function watch(f, ts, problem) {
+  run.t0 ??= ts;
+  const tt = ts - run.t0;
+  run.frames++;
+  if (f) run.eyes.push({ t: tt, open: openness(f.lm, video.videoWidth, video.videoHeight) });
+  if (problem) run.problems[problem] = (run.problems[problem] || 0) + 1;
+  if (tt >= run.next) { run.next = tt + .5; $('bpm').textContent = blinks(run.eyes).length; $('bpm').classList.remove('is-empty'); coach(f ? 'asUsual' : 'noFace'); }
+  progress(Math.min(1, tt / BLINK_TIME), tt);
+  if (tt >= BLINK_TIME) finish();
+}
 function live(r) {
   // Between clear readings the last number stays, faded, instead of blinking to dashes.
   if (r?.ok) run.good = { bpm: Math.round(r.bpm), at: performance.now() };
@@ -345,13 +362,13 @@ function progress(p, sec) {
 
 function clearRegions() { overlay.clearRect(0, 0, overlay.canvas.width, overlay.canvas.height); }
 /** Shows the exact skin areas the signal is read from. Drawn tiny: scaling up gives soft edges for free. */
-function drawRegions(f) {
+function drawRegions(f, areas = kind === 'blink' ? EYES : REGIONS) {
   const c = overlay.canvas, w = 96, h = Math.round(96 * video.videoHeight / video.videoWidth);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   clearRegions();
   if (!f) return;
   overlay.fillStyle = ACCENT;
-  for (const idx of REGIONS) { overlay.beginPath(); idx.forEach((k, i) => overlay[i ? 'lineTo' : 'moveTo'](f.lm[k].x * w, f.lm[k].y * h)); overlay.fill(); }
+  for (const idx of areas) { overlay.beginPath(); idx.forEach((k, i) => overlay[i ? 'lineTo' : 'moveTo'](f.lm[k].x * w, f.lm[k].y * h)); overlay.fill(); }
 }
 /** The last five seconds of the pulse wave, scrolling at the screen's own frame rate. */
 function wave(mine) {
@@ -380,6 +397,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y); return (s[(s.le
 /** Median of saved resting measurements; needs at least three. */
 const usual = () => { const h = store.history(set.profile).filter(x => !x.tag || x.tag === 'Rest' || x.tag === 'Morning').slice(-30); return h.length >= 3 ? Math.round(median(h.map(x => x.bpm))) : null; };
 function renderResult() {
+  $('b-rate').textContent = blinkRate ?? ''; if (!resting20) $('relax').textContent = t('relax');
   $('give').hidden = !site; if (site) $('give').textContent = saved ? t('given') : `${t('give')} ${new URL(site).host}`;
   $('save').textContent = t(saved ? 'saved' : 'save'); $('save').classList.toggle('btn--2', saved);
   if (!current) return;
@@ -396,6 +414,20 @@ $('save').onclick = () => {
 };
 // The site around the iframe learns the result only from this button.
 $('give').onclick = () => { if (saved) return; parent.postMessage(message(current), site); saved = true; render(); };
+$('to-pulse').onclick = () => { leaveResult(); setKind('pulse'); preview(); };
+/** Twenty seconds away from the screen, counted down on the button; the sound says when to look back. */
+let resting20 = null;
+function relax(on) {
+  clearInterval(resting20); resting20 = null; $('relax').textContent = t('relax');
+  if (!on) return;
+  const end = performance.now() + 20000, tick = () => {
+    const s = Math.ceil((end - performance.now()) / 1000);
+    if (s > 0) { $('relax').textContent = `${t('lookAway')} ${s}`; return; }
+    relax(false); if (set.sound && audio) beep(); if (set.vib) navigator.vibrate?.(120);
+  };
+  resting20 = setInterval(tick, 250); tick();
+}
+$('relax').onclick = () => { if (set.sound) (audio ??= new AudioContext()).resume(); relax(!resting20); };
 let taps = [];
 function tapMode(open) { $('tap-box').hidden = !open; $('tags').hidden = open; $('tap-open').setAttribute('aria-expanded', open); taps = []; $('tap-out').textContent = t('tapHint'); }
 function onTap() {
@@ -556,6 +588,6 @@ if (mode !== 'embed' && 'serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, updating = !!sw.controller;
   // After the models, so the first visit does not download them twice at once.
   loading.then(() => sw.register('sw.js')).catch(() => {});
-  sw.addEventListener('controllerchange', () => updating && !run && !current ? location.reload() : render());
+  sw.addEventListener('controllerchange', () => updating && !run && !current && blinkRate === null ? location.reload() : render());
 }
 window.tamyr = { engine, get last() { return last; } };   // handy for debugging in the console

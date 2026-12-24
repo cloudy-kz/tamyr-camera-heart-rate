@@ -1,6 +1,13 @@
 export const LANGS = { ru: 'RU', kk: 'KZ', en: 'EN' };
 export const T = {
   ru: {
+    kindPulse: "Пульс",
+    kindBlink: "Моргание",
+    perMinute: "в минуту",
+    asUsual: "Смотрите на экран как обычно",
+    relax: "Отдых для глаз 20 с",
+    lookAway: "Смотрите вдаль",
+    eyesLost: "Глаза плохо видно",
     give: "Отправить на",
     given: "Отправлено",
     remind: "Напоминание",
@@ -155,6 +162,13 @@ export const T = {
     reportNote: "Замер по камере. Не медицинское изделие.",
   },
   kk: {
+    kindPulse: "Пульс",
+    kindBlink: "Жыпылықтау",
+    perMinute: "минутына",
+    asUsual: "Экранға әдеттегідей қараңыз",
+    relax: "Көзге демалыс 20 с",
+    lookAway: "Алысқа қараңыз",
+    eyesLost: "Көз анық көрінбейді",
     give: "Жіберу:",
     given: "Жіберілді",
     remind: "Еске салу",
@@ -309,6 +323,13 @@ export const T = {
     reportNote: "Камерамен өлшенген. Медициналық бұйым емес.",
   },
   en: {
+    kindPulse: "Pulse",
+    kindBlink: "Blinks",
+    perMinute: "per minute",
+    asUsual: "Look at the screen as usual",
+    relax: "Rest your eyes, 20 s",
+    lookAway: "Look into the distance",
+    eyesLost: "Eyes are hard to see",
     give: "Send to",
     given: "Sent",
     remind: "Reminder",

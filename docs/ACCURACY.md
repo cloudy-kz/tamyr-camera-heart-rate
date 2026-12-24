@@ -43,6 +43,18 @@ Saved output: [results_heldout.txt](../research/results_heldout.txt). Commands: 
 - **High pulse.** Nobody in the test was above 105 bpm.
 - **Irregular rhythm.** Tamyr reports an average rate and cannot detect arrhythmia.
 
+## Blinks
+
+The counter watches the face for 60 seconds and shows blinks per minute. On 10 people it was not tuned on, it differed from a frame-by-frame count by 1.9 blinks a minute on average. It found 227 of 247 blinks and added 11 false ones. Answering "25" for everyone would be off by 10.9. At 10 frames per second the difference is 2.3; with fewer frames the app shows no number.
+
+- **Weakest case:** people who blink very often. For one person it counted 40 instead of 49.
+- **Reference:** an AI assistant marked the blinks from every second frame before seeing the app's count. Nobody marked them a second time. Two or three people keep their eyelids low, so some of their marks are debatable.
+- **Video:** the same webcam as for pulse. Phones have not been tested.
+
+This is a counter and a reason to look away from the screen. It does not detect dry eye, tiredness or illness.
+
+Marks and output: [blink_labels.json](../research/blink_labels.json), [results_blinks.txt](../research/results_blinks.txt).
+
 ## What we leave out
 
 Heart rate variability, breathing, blood pressure, oxygen and stress. We tested the first two on 60-second recordings of all 30 people against the finger sensor.

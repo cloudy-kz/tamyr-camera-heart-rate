@@ -35,6 +35,8 @@ node tools/replay.mjs traces test                   # scores src/engine.js on th
 node research/scan_length.mjs traces test           # scans of 10 to 60 s, the app's default scan, and each part of the engine on its own
 node research/compare_heldout.mjs traces research/res_or   # Tamyr against ME-rPPG on people it was not tuned on
 python research/hrv_breathing.py traces             # why the app shows no HRV or breathing; saved in results_hrv_breathing.txt
+EYES=1 node tools/capture.mjs eyes                  # eye openness per frame, for the blink counter
+node research/blink_count.mjs eyes test             # blink counter against blink_labels.json; saved in results_blinks.txt
 ```
 
 The output of the scoring, scan-length and ME-rPPG scripts is saved in `results_heldout.txt`. The first 8 recordings of the model comparison all belong to the development split, so never quote the engine's score on them as its accuracy.

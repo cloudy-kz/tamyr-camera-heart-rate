@@ -3,10 +3,13 @@
 // Runs recordings through the app's own tracker and network and returns the traces. Driven by tools/capture.mjs.
 import { createTracker } from '../src/tracker.js';
 import { createNet } from '../src/net.js';
-const tracker = await createTracker({ delegate: 'CPU' }), net = await createNet();
+import { openness } from '../src/blink.js';
+const tracker = await createTracker({ delegate: 'CPU' });
+let net;
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
 let clock = 0;
 window.capture = async (id, from, secs) => {
+  net ??= await createNet();
   const times = await (await fetch(`/data/${id}/times`)).json(), ppg = await (await fetch(`/data/${id}/ppg`)).json();
   const a = times.findIndex(t => t >= from), z = times.findIndex(t => t >= from + secs), end = z < 0 ? times.length : z;
   tracker.reset(); net.reset();
@@ -24,6 +27,24 @@ window.capture = async (id, from, secs) => {
     }
   }
   clock += 1000; out.ms /= out.t.length; return out;
+};
+/** Eye openness per frame, plus where the eyes are so that the frames can be cut out and counted by eye. */
+window.captureEyes = async (id, from, secs) => {
+  const times = await (await fetch(`/data/${id}/times`)).json(), a = times.findIndex(t => t >= from), out = { id, first: a, i: [], t: [], open: [], eyes: [] };
+  tracker.reset();
+  for (let i = a; i < times.length && times[i] < from + secs; i += 30) {
+    const r = await fetch(`/data/${id}/frames/${i}/30`), buf = new Uint8ClampedArray(await r.arrayBuffer());
+    if (!buf.length) break;
+    const [W, H] = r.headers.get('X-Size').split('x').map(Number), n = W * H * 4; cv.width = W; cv.height = H;
+    for (let k = 0; k * n < buf.length && i + k < times.length; k++) {
+      cx.putImageData(new ImageData(buf.subarray(k * n, (k + 1) * n), W, H), 0, 0);
+      const f = tracker.process(cv, W, H, clock + times[i + k]);
+      if (!f) continue;
+      out.i.push(i + k); out.t.push(times[i + k]); out.open.push(openness(f.lm, W, H));
+      out.eyes.push([33, 263].flatMap(j => [f.lm[j].x * W, f.lm[j].y * H]));
+    }
+  }
+  clock += 1000; return out;
 };
 window.ready = true;
 </script>
