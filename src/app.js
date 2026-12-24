@@ -4,7 +4,8 @@ import { createEngine, scanDone, STRETCH } from './engine.js';
 import { REGIONS } from './face.js';
 import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
-import { pack, unpack, merge } from './share.js';
+import { pack, unpack, merge, LIMIT as SHARED } from './share.js';
+import { SERVICES, question, link } from './ask.js';
 
 const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const overlay = document.getElementById('overlay').getContext('2d');
@@ -15,7 +16,7 @@ const svg = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for 
 const icon = (name, cls = '') => { const s = svg('svg', { class: `ic ${cls}`, 'aria-hidden': 'true' }); s.append(svg('use', { href: `#i-${name}` })); return s; };
 
 const set = store.settings(), engine = createEngine();
-let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, tag = 'Rest', period = 30;
+let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, saved = false, tag = 'Rest', period = 30;
 let shared = null;   // measurements from someone's link; undefined when the link is damaged
 let loading, loaded = 0, failed = false, opening = 0, wasOpen = false, shown = {};   // shown: the light, face and still checks as displayed
 const t = k => T[lang][k] ?? T.en[k] ?? k;
@@ -73,7 +74,7 @@ function go(tab) {
   if (tab !== 'measure') {
     if (run) cancel();
     opening = 0; closeSource();
-    if (body.dataset.phase === 'weak' || $('save').disabled) leaveResult();   // nothing unsaved to come back to
+    if (body.dataset.phase === 'weak' || saved) leaveResult();   // nothing unsaved to come back to
   }
   body.dataset.tab = tab;
   all('[data-go]').forEach(b => b.dataset.go === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -209,7 +210,7 @@ function finish() {
   const good = r.marks.filter(m => m === 'good').length, total = r.marks.filter(Boolean).length;
   if (s.bpm) {
     current = { ts: Date.now(), bpm: Math.round(s.bpm), quality: +s.quality.toFixed(2), coverage: +(s.coverage || 0).toFixed(2), spread: +s.spread.toFixed(1), good, total };
-    tag = 'Rest'; tapMode(false); $('save').disabled = false;
+    tag = 'Rest'; tapMode(false); saved = false;
     phase('result');
   } else {
     const why = Object.entries(r.problems).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
@@ -366,7 +367,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y); return (s[(s.le
 /** Median of saved resting measurements; needs at least three. */
 const usual = () => { const h = store.history(set.profile).filter(x => !x.tag || x.tag === 'Rest' || x.tag === 'Morning').slice(-30); return h.length >= 3 ? Math.round(median(h.map(x => x.bpm))) : null; };
 function renderResult() {
-  $('save').textContent = t($('save').disabled ? 'saved' : 'save');
+  $('save').textContent = t(saved ? 'saved' : 'save'); $('save').classList.toggle('btn--2', saved);
   if (!current) return;
   $('r-bpm').textContent = current.bpm;
   $('r-time').textContent = new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(current.ts);
@@ -376,8 +377,8 @@ function renderResult() {
   $('r-usual').textContent = usual() ?? t('na');
 }
 $('save').onclick = () => {
-  const { good, total, ...rec } = current;
-  store.addRecord(set.profile, { ...rec, tag }); $('save').disabled = true; render();
+  if (saved) { location.hash = 'history'; return; }
+  store.addRecord(set.profile, record()); saved = true; render();
 };
 let taps = [];
 function tapMode(open) { $('tap-box').hidden = !open; $('tags').hidden = open; $('tap-open').setAttribute('aria-expanded', open); taps = []; $('tap-out').textContent = t('tapHint'); }
@@ -400,7 +401,7 @@ const rows = () => shared === null ? store.history(set.profile) : shared ?? [];
 function renderHistory() {
   const h = rows(), since = Date.now() - period * 864e5, recent = h.filter(x => x.ts >= since), b = recent.map(x => x.bpm);
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, half = b.length >> 1;
-  $('export').hidden = !h.length; $('send').hidden = shared !== null;
+  all('.tools .chip').forEach(b => { b.disabled = !h.length; });
   $('from-link').hidden = shared === null; $('keep').hidden = !shared;
   $('from-link-text').textContent = t(shared === undefined ? 'badLink' : 'fromLink');
   $('h-avg').textContent = b.length ? Math.round(mean(b)) : '--'; $('h-avg').classList.toggle('is-empty', !b.length);
@@ -424,13 +425,32 @@ function chart(rows, since) {
 }
 function download(name, text, type) {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  $('export').open = false;
+  $('send-sheet').close();
 }
+// Sharing and asking work from the history and right after a scan, saved or not.
+const record = () => { const { good, total, ...rec } = current; return { ...rec, tag }; };
+const outgoing = () => body.dataset.tab === 'measure' && current && !saved ? [...store.history(set.profile), record()] : rows();
+function ask() {
+  const text = question(outgoing(), { intro: t('askIntro'), unit: t('bpm'), tag: k => t('tag' + k) });
+  $('ask-list').replaceChildren(...SERVICES.map(s => {
+    const a = el('a', 'btn btn--line btn--sm', s[0]);
+    a.href = link(s, text); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    // Copied as well: a phone may open the service's own app, which can drop the text from the link.
+    a.onclick = () => { navigator.clipboard?.writeText(text).catch(() => {}); $('ask-sheet').close(); };
+    return a;
+  }));
+}
+all('[data-open]').forEach(b => { b.onclick = () => {
+  const n = outgoing().length; all('[data-count]').forEach(e => { e.textContent = Math.min(n, SHARED); });
+  if (b.dataset.open === 'ask') ask();
+  $(b.dataset.open + '-sheet').showModal();
+}; });
+all('.sheet').forEach(d => { d.onclick = e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }; });
 $('send').onclick = async () => {
-  const url = `${location.origin}${location.pathname}#shared=${pack(rows())}`;
-  if (navigator.share) { $('export').open = false; navigator.share({ title: t('shareTitle'), url }).catch(() => {}); return; }
+  const url = `${location.origin}${location.pathname}#shared=${pack(outgoing())}`;
+  if (navigator.share) { navigator.share({ title: t('shareTitle'), url }).then(() => $('send-sheet').close()).catch(() => {}); return; }
   try { await navigator.clipboard.writeText(url); } catch { prompt(t('copyLink'), url); return; }
-  $('send').textContent = t('copied'); setTimeout(() => { $('send').textContent = t('send'); $('export').open = false; }, 1500);
+  $('send-text').textContent = t('copied'); setTimeout(() => { $('send-text').textContent = t('send'); $('send-sheet').close(); }, 1500);
 };
 $('keep').onclick = () => {
   const name = prompt(t('profileName'))?.trim().slice(0, 24); if (!name) return;
@@ -441,19 +461,19 @@ $('keep').onclick = () => {
 $('csv').onclick = () => {
   // A leading apostrophe stops spreadsheets from running text that looks like a formula.
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s) && isNaN(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
-  const table = [['time', 'bpm', 'quality', 'spread', 'tag', 'note'], ...rows().map(x => [new Date(x.ts).toISOString(), x.bpm, x.quality, x.spread, x.tag, x.note])];
+  const table = [['time', 'bpm', 'quality', 'spread', 'tag', 'note'], ...outgoing().map(x => [new Date(x.ts).toISOString(), x.bpm, x.quality, x.spread, x.tag, x.note])];
   download('tamyr-history.csv', table.map(r => r.map(cell).join(',')).join('\n'), 'text/csv');
 };
-$('json').onclick = () => download('tamyr-history.json', JSON.stringify(rows(), null, 1), 'application/json');
+$('json').onclick = () => download('tamyr-history.json', JSON.stringify(outgoing(), null, 1), 'application/json');
 $('report').onclick = () => {
-  $('export').open = false; const w = open('', '_blank'); if (!w) return;
+  const list = outgoing(); $('send-sheet').close(); const w = open('', '_blank'); if (!w) return;
   const d = w.document, p = shared === null && store.profiles().find(x => x.id === set.profile);
   const add = (k, text) => { const e = d.createElement(k); e.textContent = text; d.body.append(e); return e; };
   d.title = 'Tamyr'; add('h1', `Tamyr: ${p?.name || t('history')}`); add('p', t('reportNote'));
   const tb = d.createElement('table'); tb.border = 1; tb.cellPadding = 6; d.body.append(tb);
   const line = cells => { const tr = tb.insertRow(); cells.forEach(v => { tr.insertCell().textContent = v; }); };
   line([t('time'), t('bpm'), t('quality'), t('tag')]);
-  for (const x of rows()) line([new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(x.ts), x.bpm, Math.round(x.quality * 100) + '%', x.note || t('tag' + (x.tag || 'Rest'))]);
+  for (const x of list) line([new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(x.ts), x.bpm, Math.round(x.quality * 100) + '%', x.note || t('tag' + (x.tag || 'Rest'))]);
   w.print();
 };
 

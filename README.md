@@ -67,6 +67,7 @@ To try it on your own computer, use any static file server. One is included, for
 - Measures from the camera or a video file.
 - Keeps history on the device, with tags, a chart and export to PDF, CSV and JSON.
 - Shares up to 120 measurements with a doctor or family as a link, free. The data is inside the link, after the `#`, so it never reaches a server. Anyone who gets the link can open it, and it cannot be revoked. Names and notes are left out.
+- "Ask AI" opens ChatGPT, Claude, Perplexity or Gemini with a ready question and your last 20 measurements. Data goes to the service you pick only when you press the button. Video is never included.
 - Supports several profiles, light and dark themes, and Russian, Kazakh and English.
 
 ## How it works
