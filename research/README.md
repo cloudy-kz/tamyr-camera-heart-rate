@@ -34,8 +34,9 @@ node tools/capture.mjs traces                       # runs tools/eval.html in he
 node tools/replay.mjs traces test                   # scores src/engine.js on the test split
 node research/scan_length.mjs traces test           # scans of 10 to 60 s, the app's default scan, and each part of the engine on its own
 node research/compare_heldout.mjs traces research/res_or   # Tamyr against ME-rPPG on people it was not tuned on
+python research/hrv_breathing.py traces             # why the app shows no HRV or breathing; saved in results_hrv_breathing.txt
 ```
 
-The output of the last three is saved in `results_heldout.txt`. The first 8 recordings of the model comparison all belong to the development split, so never quote the engine's score on them as its accuracy.
+The output of the scoring, scan-length and ME-rPPG scripts is saved in `results_heldout.txt`. The first 8 recordings of the model comparison all belong to the development split, so never quote the engine's score on them as its accuracy.
 
 `capture.mjs` needs `npm i playwright-core` and an installed Chrome. The traces hold per-frame colour averages, network output and head position, not images.

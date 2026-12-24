@@ -6,6 +6,8 @@ import { T, LANGS, pickLang } from './i18n.js';
 import * as store from './store.js';
 import { pack, unpack, merge, LIMIT as SHARED } from './share.js';
 import { SERVICES, question, link } from './ask.js';
+import { parse, host, message } from './mode.js';
+import { ics, google } from './remind.js';
 
 const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const overlay = document.getElementById('overlay').getContext('2d');
@@ -16,6 +18,8 @@ const svg = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for 
 const icon = (name, cls = '') => { const s = svg('svg', { class: `ic ${cls}`, 'aria-hidden': 'true' }); s.append(svg('use', { href: `#i-${name}` })); return s; };
 
 const set = store.settings(), engine = createEngine();
+const { mode, send, theme: look } = parse(location.search), site = send ? host() : null, REST = 30;   // REST: seconds a kiosk waits before it clears the screen
+if (mode) { body.dataset.mode = mode; Object.assign(set, { seen: true, dur: store.LENGTHS[0] }, look && { theme: look }); }
 let lang = pickLang(), tracker, worker, source = null, run = null, last = null, current = null, saved = false, tag = 'Rest', period = 30;
 let shared = null;   // measurements from someone's link; undefined when the link is damaged
 let loading, loaded = 0, failed = false, opening = 0, wasOpen = false, shown = {};   // shown: the light, face and still checks as displayed
@@ -23,7 +27,7 @@ const t = k => T[lang][k] ?? T.en[k] ?? k;
 // Browsers rarely ship Kazakh formats; Russian ones use the same decimal comma and 24-hour clock.
 const locale = () => lang === 'kk' ? 'ru' : lang;
 const num = (x, d = 1) => new Intl.NumberFormat(locale(), { maximumFractionDigits: d, minimumFractionDigits: d }).format(x);
-const save = patch => { Object.assign(set, patch); store.saveSettings(set); render(); };
+const save = patch => { Object.assign(set, patch); if (!mode) store.saveSettings(set); render(); };
 
 // ---------- everything that is not live ----------
 function choices(node, cls, items, value, pick) {
@@ -35,7 +39,7 @@ function choices(node, cls, items, value, pick) {
     b.setAttribute('aria-pressed', v === value); b.onclick = () => pick(v);
   });
 }
-const setLang = k => { lang = k; localStorage.setItem('tamyr.lang', k); render(); };
+const setLang = k => { lang = k; if (!mode) localStorage.setItem('tamyr.lang', k); render(); };
 const theme = () => set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : set.theme;
 
 function render() {
@@ -67,7 +71,7 @@ function render() {
 function startLabel() {
   const busy = !failed && (!tracker || opening > 0);
   $('start').disabled = busy; all('[data-again]').forEach(b => { b.disabled = busy; });
-  $('start').textContent = failed ? t('again') : !tracker ? `${t('loading')} ${Math.floor(loaded * 99)}%` : opening ? t('opening') : t(source ? 'start' : 'cameraOn');
+  $('start').textContent = failed ? t('again') : !tracker ? `${t('loading')} ${Math.floor(loaded * 99)}%` : opening ? t('opening') : t(source || mode === 'kiosk' ? 'start' : 'cameraOn');
 }
 function go(tab) {
   if (body.dataset.tab === tab && body.classList.contains('is-ready')) return;
@@ -82,7 +86,14 @@ function go(tab) {
   if (tab === 'measure' && wasOpen && body.dataset.phase === 'idle') preview();
 }
 function leaveResult() { phase('idle'); $('stage').classList.remove('is-still'); progress(0, 0); }
-function phase(p) { body.dataset.phase = p; status(); }
+function phase(p) { body.dataset.phase = p; status(); rest(); }
+/** Kiosk: nobody at the tablet for a while, so clear the result and switch the camera off. */
+let resting, auto = false;   // auto: start as soon as light, face and stillness are fine
+function rest() {
+  clearTimeout(resting);
+  if (mode !== 'kiosk' || run || (body.dataset.phase === 'idle' && !source)) return;
+  resting = setTimeout(() => { auto = false; current = null; lang = pickLang(); coach(null); closeSource(); leaveResult(); render(); }, REST * 1000);
+}
 function status() {
   const p = body.dataset.phase;
   const s = p === 'scan' ? t('scanning') : p === 'result' ? t('done') : source && tracker ? t(shown.face === undefined ? 'sigWait' : shown.face ? 'faceFound' : 'noFace') : '';
@@ -175,10 +186,10 @@ async function preview(file) {
     opening = 0; phase('idle'); closeSource(); progress(0, 0);
     coach(file ? 'badFile' : e.name === 'NotAllowedError' ? 'allow' : 'noCamera'); return false;
   } finally { clearTimeout(hint); }
-  opening = 0; source = next; wasOpen = !file;
+  opening = 0; source = next; wasOpen = !file && !mode;
   $('stage').classList.toggle('is-mirrored', !file);
   $('stage').classList.remove('is-still'); clearRegions(); $('stage').classList.add('has-video');
-  startLabel(); status(); loop(source); return true;
+  startLabel(); status(); loop(source); rest(); return true;
 }
 // A hidden page gets no frames, and nobody wants the camera light on in the background.
 document.addEventListener('visibilitychange', () => {
@@ -190,6 +201,7 @@ document.addEventListener('visibilitychange', () => {
 let audio;
 async function measure(file) {
   if (run) return;
+  auto = false;
   if (set.sound) (audio ??= new AudioContext()).resume();
   await loading; if (failed) return;
   if ((file || !source) && !await preview(file)) return;
@@ -275,6 +287,7 @@ function settle(state, wait) {
     else if (now - wait[k].at > 350 && shown[k] !== state[k]) { shown[k] = state[k]; changed = true; }
   }
   if (changed) { showChecks(); status(); }
+  if (auto && shown.light && shown.face && shown.still) measure();
 }
 function showChecks() {
   for (const li of all('#checks li')) { const s = shown[li.dataset.check]; li.className = s == null ? '' : s ? 'is-ok' : 'is-bad'; }
@@ -367,6 +380,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y); return (s[(s.le
 /** Median of saved resting measurements; needs at least three. */
 const usual = () => { const h = store.history(set.profile).filter(x => !x.tag || x.tag === 'Rest' || x.tag === 'Morning').slice(-30); return h.length >= 3 ? Math.round(median(h.map(x => x.bpm))) : null; };
 function renderResult() {
+  $('give').hidden = !site; if (site) $('give').textContent = saved ? t('given') : `${t('give')} ${new URL(site).host}`;
   $('save').textContent = t(saved ? 'saved' : 'save'); $('save').classList.toggle('btn--2', saved);
   if (!current) return;
   $('r-bpm').textContent = current.bpm;
@@ -380,6 +394,8 @@ $('save').onclick = () => {
   if (saved) { location.hash = 'history'; return; }
   store.addRecord(set.profile, record()); saved = true; render();
 };
+// The site around the iframe learns the result only from this button.
+$('give').onclick = () => { if (saved) return; parent.postMessage(message(current), site); saved = true; render(); };
 let taps = [];
 function tapMode(open) { $('tap-box').hidden = !open; $('tags').hidden = open; $('tap-open').setAttribute('aria-expanded', open); taps = []; $('tap-out').textContent = t('tapHint'); }
 function onTap() {
@@ -477,6 +493,11 @@ $('report').onclick = () => {
   w.print();
 };
 
+// ---------- reminder ----------
+const home = location.origin + location.pathname, at = () => $('remind-time').value || '09:00';
+$('remind-google').onclick = () => { open(google(at(), t('remindTitle'), home), '_blank', 'noopener'); $('remind-sheet').close(); };
+$('remind-file').onclick = () => { download('tamyr.ics', ics(at(), t('remindTitle'), home), 'text/calendar'); $('remind-sheet').close(); };
+
 // ---------- comparison ----------
 let pane = 'own', data;
 async function renderAbout() {
@@ -502,6 +523,7 @@ $('bars').append(...Array.from({ length: 10 }, () => el('i')));
 // Tabs live in the address, so Back works and a page can be linked to.
 const TABS = ['measure', 'history', 'settings', 'about'];
 const route = () => {
+  if (mode) { go('measure'); return; }
   const h = location.hash.slice(1), was = shared;
   shared = h.startsWith('shared=') ? unpack(h.slice(7)) ?? undefined : null;
   if (shared !== null) { period = 90; go('history'); render(); return; }
@@ -510,12 +532,14 @@ const route = () => {
 };
 addEventListener('hashchange', route);
 all('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
-document.querySelector('.brand').onclick = e => { e.preventDefault(); location.hash = 'measure'; };
+const brand = document.querySelector('.brand');
+if (mode === 'embed') brand.target = '_blank';   // the full app opens next to the site, not inside the frame
+else brand.onclick = e => { e.preventDefault(); location.hash = 'measure'; };
 all('[data-dur]').forEach(b => { b.onclick = () => save({ dur: store.LENGTHS[(store.LENGTHS.indexOf(set.dur) + 1) % store.LENGTHS.length] }); });
 all('[data-again]').forEach(b => { b.onclick = () => measure(); });
 $('lang').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(lang) + 1) % k.length]); };
 $('welcome-go').onclick = () => { save({ seen: true }); go('measure'); preview(); };
-$('start').onclick = () => failed ? location.reload() : source ? measure() : preview();
+$('start').onclick = () => { if (failed) location.reload(); else if (source) measure(); else { auto = mode === 'kiosk'; preview(); } };
 $('stop').onclick = cancel;
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) measure(f); };
 for (const k of ['sound', 'vib']) $(k).onclick = () => save({ [k]: !set[k] });
@@ -528,7 +552,7 @@ loading = load().catch(e => { console.error(e); failed = true; coach('loadFail')
 route();
 document.documentElement.classList.remove('is-booting');
 requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('is-ready')));   // transitions start after the first picture
-if ('serviceWorker' in navigator) {
+if (mode !== 'embed' && 'serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, updating = !!sw.controller;
   // After the models, so the first visit does not download them twice at once.
   loading.then(() => sw.register('sw.js')).catch(() => {});

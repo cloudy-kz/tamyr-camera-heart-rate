@@ -1,0 +1,40 @@
+1035_after test fs100.0 hr74 | rmssd ref 43 face 79 | sdnn ref 55 face 68 | ok 0.99 1.00 | resp label 18  finger base 7.8 rsa 21.5 | nose 9.0 face rsa 11.8
+1176_after test fs100.0 hr97 | rmssd ref 20 face 71 | sdnn ref 20 face 46 | ok 0.88 0.99 | resp label 18  finger base 12.9 rsa 21.3 | nose 9.9 face rsa 23.5
+2253_before test fs100.0 hr97 | rmssd ref 54 face 103 | sdnn ref 39 face 72 | ok 0.97 0.71 | resp label 16  finger base 8.9 rsa 9.1 | nose 12.7 face rsa 10.0
+2323_before test fs100.0 hr76 | rmssd ref 56 face 161 | sdnn ref 53 face 104 | ok 0.99 0.68 | resp label 17  finger base 9.2 rsa 18.9 | nose 12.6 face rsa 10.3
+2659_after test fs100.0 hr98 | rmssd ref 30 face 82 | sdnn ref 44 face 66 | ok 0.99 0.89 | resp label 19  finger base 8.5 rsa 25.8 | nose 9.0 face rsa 14.5
+2751_before dev fs100.0 hr77 | rmssd ref 71 face 120 | sdnn ref 58 face 87 | ok 0.99 0.88 | resp label 16  finger base 10.8 rsa 18.4 | nose 14.4 face rsa 19.2
+2851_after test fs100.0 hr64 | rmssd ref 82 face 177 | sdnn ref 87 face 111 | ok 0.96 0.78 | resp label 18  finger base 13.9 rsa 14.4 | nose 14.1 face rsa 13.3
+2928_before dev fs100.0 hr75 | rmssd ref 69 face 94 | sdnn ref 66 face 77 | ok 0.99 0.94 | resp label 18  finger base 7.8 rsa 15.2 | nose 11.0 face rsa 15.8
+4211_after test fs100.0 hr103 | rmssd ref 21 face 93 | sdnn ref 27 face 71 | ok 1.00 0.81 | resp label 19  finger base 17.8 rsa 17.8 | nose 17.8 face rsa 11.6
+4356_after dev fs100.0 hr89 | rmssd ref 24 face 124 | sdnn ref 23 face 83 | ok 1.00 0.94 | resp label 19  finger base 8.0 rsa 22.4 | nose 8.6 face rsa 17.3
+4571_before test fs100.0 hr74 | rmssd ref 82 face 134 | sdnn ref 77 face 98 | ok 0.96 0.82 | resp label 16  finger base 8.6 rsa 20.1 | nose 13.3 face rsa 13.4
+4731_after test fs100.0 hr60 | rmssd ref 95 face 115 | sdnn ref 64 face 81 | ok 1.00 0.97 | resp label 19  finger base 9.4 rsa 20.0 | nose 9.5 face rsa 15.7
+5250_before test fs100.0 hr60 | rmssd ref 94 face 119 | sdnn ref 97 face 105 | ok 1.00 0.92 | resp label 18  finger base 9.5 rsa 17.5 | nose 9.9 face rsa 18.0
+5587_before test fs100.0 hr86 | rmssd ref 20 face 69 | sdnn ref 25 face 55 | ok 1.00 0.88 | resp label 18  finger base 20.7 rsa 21.0 | nose 12.9 face rsa 10.0
+5719_after dev fs100.0 hr85 | rmssd ref 34 face 95 | sdnn ref 40 face 69 | ok 0.99 0.91 | resp label 20  finger base 8.8 rsa 8.2 | nose 11.1 face rsa 23.3
+6008_after test fs100.0 hr71 | rmssd ref 49 face 161 | sdnn ref 62 face 107 | ok 1.00 0.88 | resp label 17  finger base 9.0 rsa 8.8 | nose 18.3 face rsa 17.9
+6114_before test fs100.0 hr78 | rmssd ref 25 face 78 | sdnn ref 36 face 58 | ok 1.00 1.00 | resp label 17  finger base 9.2 rsa 19.2 | nose 10.1 face rsa 19.1
+6277_after test fs100.0 hr69 | rmssd ref 40 face 142 | sdnn ref 45 face 99 | ok 1.00 0.87 | resp label 20  finger base 12.5 rsa 21.9 | nose 15.1 face rsa 16.8
+6495_before test fs100.0 hr60 | rmssd ref 106 face 121 | sdnn ref 97 face 105 | ok 0.95 0.92 | resp label 16  finger base 12.5 rsa 13.7 | nose 11.0 face rsa 13.4
+6923_before test fs100.0 hr84 | rmssd ref 26 face 120 | sdnn ref 36 face 82 | ok 0.98 0.91 | resp label 19  finger base 9.0 rsa 7.8 | nose 7.8 face rsa 13.3
+7248_after dev fs100.0 hr78 | rmssd ref 62 face 73 | sdnn ref 63 face 72 | ok 0.99 0.96 | resp label 17  finger base 15.7 rsa 18.5 | nose 9.2 face rsa 18.7
+7576_after test fs100.0 hr56 | rmssd ref 31 face 154 | sdnn ref 35 face 103 | ok 0.98 0.85 | resp label 18  finger base 14.9 rsa 21.0 | nose 19.5 face rsa 9.3
+7695_before test fs100.0 hr104 | rmssd ref 13 face 79 | sdnn ref 30 face 54 | ok 0.98 0.85 | resp label 18  finger base 8.2 rsa 7.8 | nose 8.9 face rsa 11.2
+8514_before test fs100.0 hr77 | rmssd ref 123 face 131 | sdnn ref 72 face 88 | ok 0.95 0.88 | resp label 16  finger base 11.5 rsa 16.3 | nose 12.5 face rsa 9.4
+8664_before dev fs100.0 hr67 | rmssd ref 67 face 138 | sdnn ref 83 face 105 | ok 1.00 0.85 | resp label 16  finger base 12.3 rsa 16.5 | nose 14.8 face rsa 21.2
+8802_after dev fs100.0 hr93 | rmssd ref 30 face 62 | sdnn ref 32 face 48 | ok 1.00 0.99 | resp label 22  finger base 22.2 rsa 21.5 | nose 10.4 face rsa 11.0
+8808_after test fs100.0 hr53 | rmssd ref 105 face 119 | sdnn ref 114 face 108 | ok 0.93 0.82 | resp label 19  finger base 10.3 rsa 14.3 | nose 10.5 face rsa 15.5
+9305_after dev fs100.0 hr79 | rmssd ref 21 face 67 | sdnn ref 23 face 43 | ok 0.99 1.00 | resp label 19  finger base 18.8 rsa 19.3 | nose 20.1 face rsa 19.7
+9519_before dev fs100.0 hr71 | rmssd ref 70 face 123 | sdnn ref 57 face 91 | ok 0.99 0.94 | resp label 19  finger base 11.1 rsa 13.9 | nose 12.3 face rsa 20.4
+9827_before dev fs100.0 hr87 | rmssd ref 34 face 133 | sdnn ref 35 face 81 | ok 1.00 0.82 | resp label 18  finger base 15.2 rsa 15.1 | nose 9.1 face rsa 13.7
+RMSSD n 30 MAE 57.9 bias 57.9 r 0.44 guess-median MAE 25.7
+SDNN n 30 MAE 28.5 bias 28.1 r 0.73 guess-median MAE 20.4
+RMSSD clean n 6 MAE 33.0 bias 33.0 r 0.86 guess-median MAE 20.8
+SDNN clean n 6 MAE 16.3 bias 16.3 r 0.97 guess-median MAE 14.8
+finger refs agree? n 30 MAE 5.3 bias 5.1 r 0.29 guess-median MAE 3.0
+agreeing refs 12
+resp nose n 12 MAE 3.8 bias -0.9 r 0.30 guess-median MAE 4.4
+resp face rsa n 12 MAE 5.3 bias 0.3 r -0.26 guess-median MAE 4.4
+nose vs label n 30 MAE 6.1 bias -5.8 r -0.13 guess-median MAE 1.1
+label vs refs n 12 MAE 5.1 bias 4.6 r 0.43 guess-median MAE 4.4

@@ -12,6 +12,8 @@ Tested on 20 people it was not tuned on: mean error 1.4 bpm in 10-second scans (
 - [Сравнение 45 моделей rPPG (пульс по видео) на одних записях](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/benchmark/): ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.
 - [How accurate is camera heart rate? Tamyr tested on 20 people](https://cloudy-kz.github.io/tamyr-camera-heart-rate/accuracy/): Tamyr was off by 1.4 bpm on average in 10-second scans against a finger sensor. Method, limits and raw results.
 - [Насколько точен пульс по камере: проверка Tamyr на 20 людях](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/accuracy/): Замер за 10 секунд ошибался в среднем на 1,4 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.
+- [Free heart rate widget for websites and clinic tablets](https://cloudy-kz.github.io/tamyr-camera-heart-rate/embed/): Add a camera pulse check to any site with one iframe, or run it on a shared tablet. Free, no account, no scan limit, video stays on the device.
+- [Бесплатный виджет замера пульса для сайта и планшета в клинике](https://cloudy-kz.github.io/tamyr-camera-heart-rate/ru/embed/): Замер пульса по камере на любом сайте одним iframe или на общем планшете. Бесплатно, без регистрации и лимита замеров, видео остаётся на устройстве.
 
 ## Data
 

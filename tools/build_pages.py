@@ -64,6 +64,8 @@ PAGES = [  # source, address, language, title for search results, description
     ('docs/RESEARCH.ru.md', 'ru/benchmark/', 'ru', 'Сравнение 45 моделей rPPG (пульс по видео) на одних записях', 'ME-rPPG, FactorizePhys, PhysNet, PhysFormer, EfficientPhys, TS-CAN, POS, CHROM: ошибка, скорость и лицензия каждой модели, скрипты для повтора.'),
     ('docs/ACCURACY.md', 'accuracy/', 'en', 'How accurate is camera heart rate? Tamyr tested on 20 people', 'Tamyr was off by 1.4 bpm on average in 10-second scans against a finger sensor. Method, limits and raw results.'),
     ('docs/ACCURACY.ru.md', 'ru/accuracy/', 'ru', 'Насколько точен пульс по камере: проверка Tamyr на 20 людях', 'Замер за 10 секунд ошибался в среднем на 1,4 уд/мин относительно датчика на пальце. Методика, ограничения и исходные результаты.'),
+    ('docs/EMBED.md', 'embed/', 'en', 'Free heart rate widget for websites and clinic tablets', 'Add a camera pulse check to any site with one iframe, or run it on a shared tablet. Free, no account, no scan limit, video stays on the device.'),
+    ('docs/EMBED.ru.md', 'ru/embed/', 'ru', 'Бесплатный виджет замера пульса для сайта и планшета в клинике', 'Замер пульса по камере на любом сайте одним iframe или на общем планшете. Бесплатно, без регистрации и лимита замеров, видео остаётся на устройстве.'),
 ]
 for src, *_ , in PAGES:
     if not os.path.exists(src): continue
@@ -111,10 +113,10 @@ for src, path, l, title, desc in PAGES:
     if path == 'benchmark/':
         data.append({'@context': 'https://schema.org', '@type': 'Dataset', 'name': 'rPPG model benchmark on MCD-rPPG', 'description': desc, 'license': 'https://opensource.org/license/mit', 'isAccessibleForFree': True, 'dateModified': date, 'creator': {'@type': 'Organization', 'name': 'Tamyr'},
                      'variableMeasured': ['mean absolute error, bpm', 'share within 5 bpm', 'CPU seconds per second of video'], **({'url': URL + path, 'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': URL + 'docs/data/models.json'}]} if URL else {})})
-    nav = [(p[1], {'alternatives': ('Services', 'Сервисы'), 'benchmark': ('Models', 'Модели'), 'accuracy': ('Accuracy', 'Точность')}[p[1].replace('ru/', '').strip('/')][l == 'ru']) for p in PAGES if p[2] == l and os.path.exists(p[0])]
+    nav = [(p[1], {'alternatives': ('Services', 'Сервисы'), 'benchmark': ('Models', 'Модели'), 'accuracy': ('Accuracy', 'Точность'), 'embed': ('Embed', 'Сайтам')}[p[1].replace('ru/', '').strip('/')][l == 'ru']) for p in PAGES if p[2] == l and os.path.exists(p[0])]
     swap = next(p for p in PAGES if p[2] != l and p[1].replace('ru/', '') == path.replace('ru/', ''))
     icon = lambda n: f'<svg class="ic" aria-hidden="true"><use href="#i-{n}"/></svg>'
-    icons = {'alternatives': 'chart', 'benchmark': 'code', 'accuracy': 'shield'}
+    icons = {'alternatives': 'chart', 'benchmark': 'code', 'accuracy': 'shield', 'embed': 'globe'}
     tabs = [(up + '#measure', 'activity', 'Measure' if l == 'en' else 'Замер', '')] + [(up + a, icons[a.replace('ru/', '').strip('/')], b, ' aria-current="page"' if a == path else '') for a, b in nav]
     items = ''.join(f'<a class="nav__i" href="{a}"{cur}>{icon(i)}<span>{b}</span></a>' for a, i, b, cur in tabs)
     label = 'Pages' if l == 'en' else 'Страницы'
@@ -147,7 +149,7 @@ h = re.sub(r'(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)[^<]*(</\2>)', lambda m: m[1] 
 h = re.sub(r'(<(\w+)\b[^>]*\bdata-num="([\d.]+)"[^>]*>)[^<]*(</\2>)', lambda m: m[1] + m[3] + m[4], h)
 title, desc = 'Tamyr: free heart rate monitor by camera, open source', 'Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.'
 app = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Tamyr', 'description': desc, 'applicationCategory': 'HealthApplication', 'operatingSystem': 'Any modern browser', 'browserRequirements': 'Requires JavaScript and a camera', 'isAccessibleForFree': True, 'inLanguage': ['en', 'ru', 'kk'], 'license': 'https://opensource.org/license/mit',
-       'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'featureList': ['Heart rate from a face video', 'Works offline', 'On-device processing', 'History and PDF, CSV, JSON export', 'Free sharing with a doctor or family by link, no server'], **({'url': URL, 'image': URL + 'assets/social.png'} if URL else {}), **({'sameAs': [REPO]} if REPO else {})}
+       'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'featureList': ['Heart rate from a face video', 'Works offline', 'On-device processing', 'History and PDF, CSV, JSON export', 'Free sharing with a doctor or family by link, no server', 'Embeds in any website with one iframe', 'Kiosk mode for a shared tablet', 'Daily reminders through the calendar'], **({'url': URL, 'image': URL + 'assets/social.png'} if URL else {}), **({'sameAs': [REPO]} if REPO else {})}
 seo = head(title, desc, 'en', '', '').replace('<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n', '').replace('content="article"', 'content="website"') + ld(app) + '\n'
 h = re.sub(r'<!-- seo -->[\s\S]*?<!-- /seo -->', lambda m: f'<!-- seo -->\n{seo}<!-- /seo -->', h)
 h = re.sub(r'(id="repo" href=")[^"]*', lambda m: m[1] + (REPO or 'https://github.com/'), h)

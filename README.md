@@ -33,7 +33,7 @@ The test videos come from a webcam. Phones have not been tested against a sensor
 | Upvio | $500 for 500 scans | on the device | ±1 to 3 bpm | no |
 | Saqtau AI | free app, Premium price not found | not stated | 3.1 bpm, 56 people | no |
 
-Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse only, because we could not verify the rest. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
+Everyone tested different people in different conditions, so these errors do not rank the services. Paid services also sell HRV, breathing, blood pressure or stress. Tamyr measures pulse only: in [our test](docs/ACCURACY.md#what-we-leave-out) HRV and breathing from the camera did not match the sensor. Sources, FDA status and seven more services are in [ALTERNATIVES.md](docs/ALTERNATIVES.md), checked on 21 December 2026.
 
 ## Which model is best
 
@@ -47,6 +47,14 @@ We ran 45 published models and methods on the same videos. The top results:
 | POS, no neural network | 3.33 | none needed |
 
 The full table, failed runs and caveats are in [RESEARCH.md](docs/RESEARCH.md).
+
+## Put it on your site
+
+```html
+<iframe src="https://cloudy-kz.github.io/tamyr-camera-heart-rate/?mode=embed&lang=en" allow="camera; screen-wake-lock" title="Heart rate by camera" width="100%" height="680" style="border:0"></iframe>
+```
+
+Free, with no scan limit. Receiving the result and running it on a shared tablet are covered in [EMBED.md](docs/EMBED.md).
 
 ## Run it
 

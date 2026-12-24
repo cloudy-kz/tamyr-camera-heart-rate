@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://cloudy-kz.github.io/tamyr-camera-heart-rate/">
 <meta property="og:url" content="https://cloudy-kz.github.io/tamyr-camera-heart-rate/">
 <meta property="og:image" content="https://cloudy-kz.github.io/tamyr-camera-heart-rate/assets/social.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tamyr", "description": "Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.", "applicationCategory": "HealthApplication", "operatingSystem": "Any modern browser", "browserRequirements": "Requires JavaScript and a camera", "isAccessibleForFree": true, "inLanguage": ["en", "ru", "kk"], "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Heart rate from a face video", "Works offline", "On-device processing", "History and PDF, CSV, JSON export", "Free sharing with a doctor or family by link, no server"], "url": "https://cloudy-kz.github.io/tamyr-camera-heart-rate/", "image": "https://cloudy-kz.github.io/tamyr-camera-heart-rate/assets/social.png", "sameAs": ["https://github.com/cloudy-kz/tamyr-camera-heart-rate"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tamyr", "description": "Measure your pulse with a phone or laptop camera, free. Open-source rPPG that runs in the browser and offline; video never leaves the device. An alternative to Binah.ai, Shen.AI and NuraLogix.", "applicationCategory": "HealthApplication", "operatingSystem": "Any modern browser", "browserRequirements": "Requires JavaScript and a camera", "isAccessibleForFree": true, "inLanguage": ["en", "ru", "kk"], "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Heart rate from a face video", "Works offline", "On-device processing", "History and PDF, CSV, JSON export", "Free sharing with a doctor or family by link, no server", "Embeds in any website with one iframe", "Kiosk mode for a shared tablet", "Daily reminders through the calendar"], "url": "https://cloudy-kz.github.io/tamyr-camera-heart-rate/", "image": "https://cloudy-kz.github.io/tamyr-camera-heart-rate/assets/social.png", "sameAs": ["https://github.com/cloudy-kz/tamyr-camera-heart-rate"]}</script>
 <!-- /seo -->
 <meta name="theme-color" content="#0E0F11">
 <link rel="manifest" href="manifest.webmanifest">
@@ -94,7 +94,9 @@
       <div class="tap" id="tap-box" hidden><button class="tap__pad" id="tap" data-t="tap">Tap</button><p id="tap-out" role="status"></p></div>
       <div class="actions">
         <button class="btn" id="save"></button>
+        <button class="btn" id="give" hidden></button>
         <button class="btn btn--line btn--icon" data-again data-label="again"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        <button class="btn btn--again" data-again data-t="again">Again</button>
       </div>
       <div class="more">
         <button class="btn btn--line btn--sm" data-open="send"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span data-t="doctor">Doctor</span></button>
@@ -139,6 +141,13 @@
   <div class="split" id="ask-list"></div>
 </dialog>
 
+<dialog class="sheet" id="remind-sheet" aria-labelledby="remind-title">
+  <div class="between"><h2 class="h1" id="remind-title" data-t="remind">Reminder</h2><button class="chip chip--icon" data-close data-label="close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <label class="between"><span data-t="everyDay">Every day at</span><input class="time num" id="remind-time" type="time" value="09:00"></label>
+  <button class="btn" id="remind-google" data-t="googleCal">Google Calendar</button>
+  <button class="btn btn--line btn--sm" id="remind-file" data-t="otherCal">Other calendar</button>
+</dialog>
+
 <main class="view view--settings page">
   <h1 class="h1" data-t="settings">Settings</h1>
   <section class="card"><ul class="rows">
@@ -148,6 +157,8 @@
     <li><span data-t="duration">Duration</span><button class="chip" data-dur data-label="duration"><span data-dur-text></span></button></li>
     <li><span data-t="sound" id="sound-l">Sound</span><button class="sw" id="sound" role="switch" aria-labelledby="sound-l"></button></li>
     <li id="vib-row"><span data-t="vibration" id="vib-l">Vibration</span><button class="sw" id="vib" role="switch" aria-labelledby="vib-l"></button></li>
+    <li><span data-t="remind">Reminder</span><button class="chip" data-open="remind" data-t="remindSet">Set</button></li>
+    <li><span data-t="forSites">For sites and clinics</span><a class="chip" data-page="embed/" href="embed/" data-t="setup">Set up</a></li>
     <li><span data-t="server">Sent to a server</span><span class="mu" data-t="never">Never</span></li>
     <li><span data-t="offline">Offline</span><span id="offline"></span></li>
     <li id="install-row" hidden><span data-t="app">App</span><button class="chip" id="install" data-t="install">Install</button></li>

@@ -1,6 +1,16 @@
 export const LANGS = { ru: 'RU', kk: 'KZ', en: 'EN' };
 export const T = {
   ru: {
+    give: "Отправить на",
+    given: "Отправлено",
+    remind: "Напоминание",
+    remindSet: "Настроить",
+    remindTitle: "Измерить пульс",
+    everyDay: "Каждый день в",
+    googleCal: "Google Календарь",
+    otherCal: "Другой календарь",
+    forSites: "Сайтам и клиникам",
+    setup: "Подключить",
     title: "Tamyr: пульс по камере, бесплатно и офлайн",
     noNet: "Без нейросети",
     perScan: "За замер",
@@ -145,6 +155,16 @@ export const T = {
     reportNote: "Замер по камере. Не медицинское изделие.",
   },
   kk: {
+    give: "Жіберу:",
+    given: "Жіберілді",
+    remind: "Еске салу",
+    remindSet: "Баптау",
+    remindTitle: "Пульсті өлшеу",
+    everyDay: "Күн сайын сағат",
+    googleCal: "Google Күнтізбе",
+    otherCal: "Басқа күнтізбе",
+    forSites: "Сайттар мен клиникаларға",
+    setup: "Қосу",
     title: "Tamyr: камера арқылы пульс, тегін және офлайн",
     noNet: "Нейрожелісіз",
     perScan: "Бір өлшеу",
@@ -289,6 +309,16 @@ export const T = {
     reportNote: "Камерамен өлшенген. Медициналық бұйым емес.",
   },
   en: {
+    give: "Send to",
+    given: "Sent",
+    remind: "Reminder",
+    remindSet: "Set",
+    remindTitle: "Measure your pulse",
+    everyDay: "Every day at",
+    googleCal: "Google Calendar",
+    otherCal: "Other calendar",
+    forSites: "For sites and clinics",
+    setup: "Set up",
     title: "Tamyr: free heart rate monitor by camera",
     noNet: "No network",
     perScan: "Per scan",
@@ -434,7 +464,9 @@ export const T = {
   },
 };
 export function pickLang() {
-  const saved = localStorage.getItem('tamyr.lang');
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (Object.hasOwn(T, asked)) return asked;
+  let saved; try { saved = localStorage.getItem('tamyr.lang'); } catch { /* storage is off inside some iframes */ }
   if (saved && T[saved]) return saved;
   const nav = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2));
   return nav.find(l => T[l]) || (nav.includes('kz') ? 'kk' : 'ru');

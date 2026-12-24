@@ -45,7 +45,12 @@ Saved output: [results_heldout.txt](../research/results_heldout.txt). Commands: 
 
 ## What we leave out
 
-Tamyr does not show blood pressure, oxygen, stress or heart rate variability. We computed variability from the camera signal, but have not checked it against a sensor, and the values look too high to trust. It stays off the screen until someone validates it.
+Heart rate variability, breathing, blood pressure, oxygen and stress. We tested the first two on 60-second recordings of all 30 people against the finger sensor.
+
+- **Variability (RMSSD).** The camera was off by 58 ms on average and read higher than the sensor for every person. Giving everyone the same number would be off by 26 ms.
+- **Breathing.** This data has no solid reference: two ways of reading breathing from the sensor agreed for only 12 of the 30 people. On those 12, head movement was off by 3.8 breaths a minute, and one fixed answer for everyone by 4.4. It barely tracked the sensor.
+
+Both stay off the screen until a better method passes a test like this. Script and output: [hrv_breathing.py](../research/hrv_breathing.py), [results_hrv_breathing.txt](../research/results_hrv_breathing.txt).
 
 ## Compared with paid services
 
