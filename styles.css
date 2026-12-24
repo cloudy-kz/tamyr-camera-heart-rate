@@ -270,7 +270,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .coach { inset-block-end: 72px; font-size: 17px; }
 }
 @media (max-width: 419px) { .more .ic { display: none; } }
-@media (max-width: 340px) { .more { gap: 6px; } .more .btn { padding: 0 4px; font-size: 13px; } }
+@media (max-width: 340px) { .rows .seg__i { padding: 0 6px; font-size: 13px; } .tools .ic { display: none; } .tools .chip { padding: 0 8px; } .more { gap: 6px; } .more .btn { padding: 0 4px; font-size: 13px; } }
 @media (max-width: 640px) and (max-height: 700px) {
   .panel .state { gap: 12px; }
   .big:not(.big--m) { font-size: 64px; }
